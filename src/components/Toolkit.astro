@@ -1,0 +1,22 @@
+---
+import TechMarquee from "./TechMarquee.astro";
+import { skills } from "../content";
+---
+
+<section class="chapter" id="skills" tabindex="-1" aria-labelledby="skills-title">
+  <div class="chapter-head">
+    <h2 id="skills-title">Skills & tech stack</h2>
+    <a class="textlink" href="/skills/">
+      See skills by project →
+    </a>
+  </div>
+  <TechMarquee />
+  <dl class="toolkit">
+    {skills.map(([group, ...items], i) => (
+      <div style={"--order:" + i}>
+        <dt>{group}</dt>
+        <dd>{items.join(" · ")}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

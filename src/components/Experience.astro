@@ -1,0 +1,19 @@
+---
+import { journey } from "../content";
+---
+
+<section class="chapter" id="experience" tabindex="-1" aria-labelledby="experience-title">
+  <h2 id="experience-title">Experience & education</h2>
+  <ol class="timeline">
+    {journey.map((entry) => (
+      <li>
+        <small>{entry.period}</small>
+        <div>
+          <h3>{entry.title}</h3>
+          <span>{entry.detail}</span>
+          <p>{entry.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

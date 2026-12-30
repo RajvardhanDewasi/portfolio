@@ -1,0 +1,17 @@
+---
+import { projects } from "../content";
+import ProjectCard from "./ProjectCard.astro";
+const selected = projects.filter((p) => p.featured).slice(0, 4);
+---
+
+<section class="chapter" id="projects" tabindex="-1" aria-labelledby="projects-title">
+  <div class="chapter-head">
+    <h2 id="projects-title">Featured projects</h2>
+    <a href="/projects/" class="textlink">
+      View all projects →
+    </a>
+  </div>
+  {selected.map((p, i) => (
+    <ProjectCard project={p} index={i} />
+  ))}
+</section>

@@ -1,0 +1,87 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { me, study } from "../content";
+---
+
+<Shell title="About me" desc="My path through a B.Tech, web development, databases and applied AI.">
+  <div class="pagehead">
+    <h1>About me</h1>
+    <p>My background, education and current interests</p>
+  </div>
+  <div class="split bio">
+    <aside class:list={{ illustration: !me.portrait }}>
+      <img
+        class="portrait"
+        width="480"
+        height="600"
+        src={me.portrait || "/coast.webp"}
+        alt={me.portrait ? me.name : "Illustrated northern coastline at night"}
+      />
+      <small>Rajvardhan Dewasi / B.Tech · Year III</small>
+    </aside>
+    <article>
+      <div class="biohead">
+        <small>Open to internships</small>
+        <div class="choices">
+          <button aria-pressed="true" aria-controls="story">
+            About me
+          </button>
+          <button aria-pressed="false" aria-controls="study">
+            Education
+          </button>
+        </div>
+      </div>
+      <div id="story">
+        <h2>I like following a click all the way to the database.</h2>
+        <p>
+          I’m Rajvardhan, a third-year B.Tech student. I started with the part of a web app I could
+          see. Building a trading simulator got me curious about everything that happens after
+          someone clicks Buy.
+        </p>
+        <p>
+          What if two orders use the same balance? What if one update succeeds and another fails?
+          These are the questions that keep me interested in backend development.
+        </p>
+      </div>
+      <div id="study" hidden>
+        <h2>{study.school}</h2>
+        <div class="line">
+          <small>
+            {study.degree} · {study.dates} · GPA {study.grade}
+          </small>
+          <p>
+            {study.hackathon} · {study.contribution}
+          </p>
+        </div>
+        <div class="line">
+          <small>Currently learning</small>
+          <p>
+            I’m exploring database transactions and how to check AI-generated output against the
+            information a user actually gave.
+          </p>
+        </div>
+        <div class="line">
+          <small>Next chapter</small>
+          <p>
+            I’m looking for software engineering internships and hackathon teammates. I’d love to
+            work on a feature from its first sketch through to deployment.
+          </p>
+        </div>
+      </div>
+      <a class="btn primary" href="/#contact">
+        Get in touch →
+      </a>
+    </article>
+  </div>
+  <script>
+    const tabs = document.querySelectorAll<HTMLButtonElement>(".choices button");
+    function openPanel(active: HTMLButtonElement) {
+      tabs.forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn === active));
+        document.getElementById(btn.getAttribute("aria-controls")!)!.hidden = btn !== active;
+      });
+    }
+    tabs.forEach((btn) => (btn.onclick = () => openPanel(btn)));
+    openPanel(tabs[0]);
+  </script>
+</Shell>

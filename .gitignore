@@ -1,0 +1,41 @@
+# Dependencies and generated site
+node_modules/
+dist/
+.astro/
+.netlify/
+.vite/
+*.tsbuildinfo
+
+# Local environment and npm credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.npmrc.local
+
+# Exports and local test output
+/*.zip
+/qa/*.png
+/qa/*.webm
+/qa/before/
+/qa/after/
+/qa/review/
+/qa/motion/
+/qa/paper/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+.cache/
+
+# Editor, OS and debug files
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

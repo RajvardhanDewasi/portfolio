@@ -1,0 +1,269 @@
+@view-transition {
+  navigation: auto;
+}
+:root {
+  /* Compact navigation at 900px, single-column content at 740px */
+  --ink: #090c11;
+  --box: #10161f;
+  --raised: #18232e;
+  --paper: #f6f7f4;
+  --grey: #bac8d8;
+  --ice: #8bdbff;
+  --mint: #82e5c1;
+  --gold: #ffda92;
+  --line: #bad9ff32;
+  --edge: #99dcff78;
+  --radius: 16px;
+  --control: 9px;
+  --shadow: 0 18px 45px #0004;
+  --layer-header: 10;
+  --layer-float: 7;
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 20px;
+  --space-lg: clamp(26px, 3.2vw, 46px);
+  --shell: 1260px;
+  --measure: 64ch;
+  --press: 100ms;
+  --icon: 180ms;
+  --quick: 220ms;
+  --zoom: 400ms;
+  --page: 350ms;
+  --stagger: 50ms;
+  --standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --exit: cubic-bezier(0.4, 0, 1, 1);
+  --return: cubic-bezier(0.25, 1.4, 0.45, 1);
+  --glide: 320ms;
+  --reveal: 500ms;
+  --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --slab: "Oxanium", sans-serif;
+  --serif: "Newsreader Variable", Georgia, serif;
+  --mono: "IBM Plex Mono", monospace;
+  --pad: 6vw;
+  color-scheme: dark;
+  background: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--ink);
+  color: var(--paper);
+  font:
+    16px/1.6 "DM Sans Variable",
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+}
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    color 0.25s,
+    background 0.25s,
+    transform 0.25s;
+}
+button {
+  font: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+a:hover,
+button:hover,
+summary:hover {
+  color: var(--ice);
+}
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 5px;
+}
+.skip {
+  position: absolute;
+  top: -100px;
+}
+.skip:focus {
+  top: 1rem;
+  background: var(--ink);
+  z-index: 20;
+}
+header,
+footer,
+nav,
+footer div,
+.actions,
+.legend,
+.cta,
+.textlink {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  justify-content: space-between;
+  margin: 0 var(--pad);
+  z-index: 5;
+  font-size: 14px;
+}
+header {
+  min-height: clamp(78px, 11vh, 108px);
+  border-bottom: 1px solid var(--line);
+}
+header img {
+  display: block;
+}
+nav {
+  gap: clamp(18px, 2.8vw, 52px);
+}
+nav a,
+.textlink,
+footer a {
+  position: relative;
+  padding: 0.65rem 0;
+}
+nav a:after,
+.textlink:after,
+footer a:after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  background: var(--ice);
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s;
+}
+a[aria-current],
+em,
+small,
+.legend {
+  color: var(--ice);
+}
+nav [aria-current]:after,
+a:hover:after {
+  transform: scaleX(1);
+}
+#menu {
+  display: none;
+}
+footer {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--grey);
+}
+footer div {
+  gap: 2rem;
+}
+main {
+  flex: 1;
+  min-width: 0;
+  padding: clamp(48px, 8vw, 132px) var(--pad);
+  width: 100%;
+  max-width: 1700px;
+  margin: auto;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(54px, 8vw, 142px);
+  margin: 28px 0;
+  animation: rise var(--reveal) var(--ease);
+}
+h2 {
+  font-size: clamp(35px, 4vw, 76px);
+}
+h3 {
+  font-size: 32px;
+}
+p {
+  color: var(--grey);
+  max-width: 56ch;
+}
+small,
+.legend,
+dt {
+  font: 12px/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+small i {
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+  vertical-align: middle;
+  margin-right: 12px;
+}
+.actions {
+  gap: 32px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 550;
+}
+.cta,
+.textlink {
+  gap: 18px;
+}
+.cta {
+  background: var(--ice);
+  color: var(--ink);
+  padding: 14px 24px;
+  border-radius: 3px;
+}
+.cta:hover {
+  transform: translateY(-3px);
+  color: var(--ink);
+  background: white;
+}
+.actions span {
+  font-size: 19px;
+  line-height: 1;
+}
+.scene:before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background:
+    linear-gradient(90deg, #04121c 5%, #04121c9e),
+    url(/coast.webp) center/cover;
+}
+@keyframes rise {
+  from {
+    opacity: 0.3;
+    transform: translateY(10px);
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+::selection {
+  background: var(--ice);
+  color: var(--ink);
+}
+p {
+  text-wrap: pretty;
+}

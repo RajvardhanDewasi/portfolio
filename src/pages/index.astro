@@ -1,0 +1,43 @@
+---
+import Shell from "../layouts/Shell.astro";
+import Hero from "../components/Hero.astro";
+import Profile from "../components/Profile.astro";
+import Toolkit from "../components/Toolkit.astro";
+import FeaturedProjects from "../components/FeaturedProjects.astro";
+import Experience from "../components/Experience.astro";
+import Spotlight from "../components/Spotlight.astro";
+import Connect from "../components/Connect.astro";
+import "../styles/home.css";
+---
+
+<Shell
+  title="Full-stack developer & B.Tech student"
+  desc="Rajvardhan Dewasi, a Bengaluru-based computer science student and PromptWars winner. Explore full-stack projects, applied AI and database systems."
+>
+  <Hero />
+  <Profile />
+  <Toolkit />
+  <FeaturedProjects />
+  <Experience />
+  <Spotlight />
+  <Connect />
+  <script>
+    if (
+      "IntersectionObserver" in window &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const entries = new IntersectionObserver((changes) => {
+        changes.forEach(({ target, isIntersecting }) => {
+          if (!isIntersecting) return;
+          entries.unobserve(target);
+          target.classList.add("enter");
+        });
+      });
+      document
+        .querySelectorAll(".profile,.showpiece,.toolkit,.timeline li,.win,.directory")
+        .forEach((el) => {
+          entries.observe(el);
+        });
+    }
+  </script>
+</Shell>

@@ -1,0 +1,247 @@
+.nova {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  max-width: 470px;
+  justify-self: center;
+  container-type: inline-size;
+}
+.nova-stage {
+  position: relative;
+  aspect-ratio: 6/5;
+  isolation: isolate;
+}
+.nova-shadow {
+  position: absolute;
+  width: 53%;
+  height: 9%;
+  left: 23.5%;
+  bottom: 2%;
+  background: radial-gradient(ellipse, #001321a8, transparent 68%);
+  pointer-events: none;
+  z-index: -1;
+}
+.nova-bot {
+  position: absolute;
+  inset: 9% 19% 11%;
+  border-radius: 42%;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.nova-bot :is(img, canvas) {
+  position: absolute;
+  left: -30.645%;
+  top: -11.25%;
+  width: 161.29%;
+  height: 125%;
+  pointer-events: none;
+}
+.nova-bot canvas {
+  opacity: 0;
+}
+.nova.live canvas {
+  opacity: 1;
+}
+.nova.live img {
+  visibility: hidden;
+}
+.nova-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+}
+.nova-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #c3efff6b;
+  background: #041526c7;
+  color: white;
+  padding: 12px 16px;
+  min-height: 46px;
+  font:
+    500 15px/1.3 "DM Sans Variable",
+    sans-serif;
+  border-radius: 32px;
+  white-space: nowrap;
+}
+.nova-actions a[download] {
+  background: #b5ecff;
+  color: #04182a;
+}
+.nova-actions a:hover {
+  background: white;
+  color: #04182a;
+  transform: translateY(-2px);
+}
+.nova-actions svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nova-projection {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  width: 23%;
+  aspect-ratio: 0.78;
+  pointer-events: none;
+  border: 1px solid #96faff;
+  border-radius: 6px;
+  box-shadow:
+    0 0 22px #45ddff44,
+    inset 0 0 12px #41edff66;
+  opacity: 0;
+  background: repeating-linear-gradient(#0e3040e8 0 3px, #174e60ed 3px 4px);
+  color: #bcfaff;
+  font: 2.6cqw var(--mono);
+  padding: 2.6%;
+  transform-origin: 50% 100%;
+}
+.nova-projection span {
+  display: block;
+  font-size: 5cqw;
+}
+.nova-projection i {
+  display: block;
+  height: 2px;
+  background: #79ecfacc;
+  margin-top: 11%;
+}
+.nova-projection i:last-child {
+  width: 65%;
+}
+.nova.projecting .nova-projection {
+  animation: project-pdf 0.68s ease-out both;
+}
+@keyframes project-pdf {
+  0% {
+    transform: translate(-50%, -24%) scale(0.02);
+    opacity: 0;
+  }
+  60%,
+  100% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+}
+.nova dialog {
+  background: #081822;
+  color: white;
+  border: 1px solid #a5d7ec70;
+  border-radius: 14px;
+  width: min(870px, 94vw);
+  height: 90dvh;
+  padding: 0;
+  margin: auto;
+  overflow: hidden;
+}
+.nova dialog::backdrop {
+  background: #010d1cd9;
+}
+.pdf-toolbar {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px 0 18px;
+}
+.pdf-toolbar a {
+  margin-left: auto;
+  color: var(--ice);
+}
+.pdf-toolbar button {
+  font-size: 28px;
+  width: 40px;
+  height: 40px;
+}
+.nova iframe {
+  width: 100%;
+  height: calc(100% - 56px);
+  border: none;
+  background: white;
+}
+@container (max-width:410px) {
+  .nova-actions a {
+    font-size: 13px;
+    padding-inline: 10px;
+    gap: 5px;
+  }
+}
+@container (max-width:336px) {
+  .nova-actions svg {
+    display: none;
+  }
+  .nova-actions a {
+    padding-inline: 9px;
+  }
+}
+@container (max-width:289px) {
+  .nova-actions {
+    flex-direction: column;
+  }
+  .nova-actions a {
+    width: 100%;
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nova:not(.live) img {
+    animation: float-nova 4s ease-in-out infinite;
+  }
+  .nova:not(.live).reacting img {
+    animation: greet-nova 0.8s ease-out;
+  }
+  .nova.sleeping img {
+    animation-play-state: paused;
+  }
+}
+@keyframes float-nova {
+  50% {
+    transform: translateY(-2%);
+  }
+}
+@keyframes greet-nova {
+  45% {
+    transform: translateY(-4%) rotate(-6deg);
+  }
+}
+
+.nova-greeting {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  border-radius: 16px;
+  background: #052033f5;
+  border: 1px solid #95e6ff50;
+  color: #e8faff;
+  font-size: 13px;
+  padding: 6px 40px 6px 14px;
+  line-height: 1.4;
+}
+.nova-greeting button {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+}
+@container (max-width:360px) {
+  .nova-greeting {
+    top: -26px;
+    font-size: 12px;
+  }
+}

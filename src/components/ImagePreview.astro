@@ -1,0 +1,238 @@
+---
+import type { Project } from "../content";
+interface Props {
+  project: Project & { screenshots?: { src: string; alt: string }[] };
+}
+const { project: p } = Astro.props;
+const url = "/" + p.id + ".webp";
+const images = [{ src: url, alt: p.alt }, ...(p.screenshots ?? [])];
+---
+
+<a
+  class="expand-image"
+  href={url}
+  aria-haspopup="dialog"
+  aria-label={"Enlarge " + p.name + " screenshot"}
+  style={"view-transition-name:preview-" + p.id}
+>
+  <img src={url} alt={p.alt} width="1440" height="900" fetchpriority="high" />
+  <span>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      aria-hidden="true"
+    >
+      <path d="M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5" />
+    </svg>
+    Expand
+  </span>
+</a>
+<dialog class="preview" aria-label={p.name + " screenshot"} data-images={JSON.stringify(images)}>
+  <div class="viewer-tools">
+    <a class="btn ghost" href={url}>
+      Original size{" "}
+      <span class="direction out" aria-hidden="true">
+        ↗
+      </span>
+    </a>
+    <button class="btn icon" aria-label="Close screenshot" autofocus>
+      ×
+    </button>
+  </div>
+  <img src={url} alt={p.alt} width="1440" height="900" />
+  <div class="gallery-controls" hidden={images.length < 2}>
+    <button class="btn icon" aria-label="Previous screenshot">
+      ←
+    </button>
+    <span role="status" aria-atomic="true">
+      1 / {images.length}
+    </span>
+    <button class="btn icon" aria-label="Next screenshot">
+      →
+    </button>
+  </div>
+</dialog>
+<script>
+  const trigger = document.querySelector<HTMLAnchorElement>(".expand-image")!;
+  const viewer = document.querySelector<HTMLDialogElement>(".preview")!;
+  if (viewer.showModal) {
+    const images: { src: string; alt: string }[] = JSON.parse(viewer.dataset.images!);
+    const controls = viewer.querySelector<HTMLElement>(".gallery-controls")!;
+    const count = controls.querySelector("span")!;
+    const image = viewer.querySelector("img")!;
+    const original = viewer.querySelector("a")!;
+    let index = 0;
+    const show = (next: number) => {
+      index = (next + images.length) % images.length;
+      const current = images[index];
+      image.alt = current.alt;
+      original.href = current.src;
+      image.src = current.src;
+      count.textContent = index + 1 + " / " + images.length;
+    };
+    trigger.onclick = (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (index) show(0);
+      viewer.showModal();
+    };
+    viewer.querySelector("button")!.onclick = () => viewer.close();
+    viewer.onclick = (event) => {
+      if (event.target !== viewer) return;
+      const rect = viewer.getBoundingClientRect();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      )
+        viewer.close();
+    };
+    viewer.onclose = () => trigger.focus({ preventScroll: true });
+    // Keep Tab within the viewer at both ends, including the original-size link.
+    viewer.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const last =
+        images.length > 1
+          ? controls.querySelector<HTMLButtonElement>("button:last-child")!
+          : viewer.querySelector("button")!;
+      if (event.shiftKey && document.activeElement === original) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        original.focus();
+      }
+    });
+    if (images.length > 1) {
+      const [previous, next] = controls.querySelectorAll("button");
+      previous.onclick = () => show(index - 1);
+      next.onclick = () => show(index + 1);
+      viewer.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          show(index + (event.key === "ArrowRight" ? 1 : -1));
+        }
+      });
+      let start: Touch | undefined;
+      image.ontouchstart = (event) => {
+        start = event.touches.length === 1 ? event.touches[0] : undefined;
+      };
+      image.ontouchcancel = () => {
+        start = undefined;
+      };
+      image.ontouchend = (event) => {
+        if (!start) return;
+        const end = event.changedTouches[0],
+          dx = end.clientX - start.clientX,
+          dy = end.clientY - start.clientY;
+        start = undefined;
+        if (Math.abs(dx) > Math.max(42, Math.abs(dy) * 1.5)) show(index + (dx < 0 ? 1 : -1));
+      };
+    }
+  }
+</script>
+<style>
+  .expand-image {
+    padding: 4%;
+    cursor: zoom-in;
+  }
+  .expand-image span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    z-index: 1;
+    border-radius: 6px;
+    padding: 8px 14px;
+    background: #07141ded;
+    border: 1px solid var(--line);
+    color: white;
+    font-size: 14px;
+  }
+  .expand-image svg {
+    transition: scale var(--quick) var(--ease);
+  }
+  .preview {
+    max-width: 96vw;
+    max-height: 96dvh;
+    background: var(--box);
+    color: var(--paper);
+    border: 1px solid var(--line);
+    padding: 10px;
+    border-radius: var(--radius);
+  }
+  .viewer-tools,
+  .gallery-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .gallery-controls {
+    justify-content: center;
+    margin: 8px auto 0;
+    font: 14px var(--mono);
+  }
+  .preview button {
+    font-size: 24px;
+  }
+  .preview img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(96vw - 24px);
+    max-height: calc(96dvh - 80px);
+    object-fit: contain;
+    margin: auto;
+  }
+  .preview:has(.gallery-controls:not([hidden])) img {
+    max-height: calc(96dvh - 132px);
+    touch-action: pan-y pinch-zoom;
+  }
+  .preview::backdrop {
+    background: #03070ce8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .expand-image:is(:hover, :focus-visible) svg {
+      scale: 1.12;
+    }
+    dialog.preview {
+      scale: 0.975;
+      transition:
+        opacity var(--quick),
+        scale var(--quick) var(--ease),
+        display var(--quick) allow-discrete,
+        overlay var(--quick) allow-discrete;
+    }
+    dialog.preview[open] {
+      scale: 1;
+    }
+    dialog.preview::backdrop {
+      opacity: 0;
+      transition:
+        opacity var(--quick),
+        display var(--quick) allow-discrete,
+        overlay var(--quick) allow-discrete;
+    }
+    dialog.preview[open]::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      dialog.preview[open] {
+        scale: 0.975;
+      }
+      dialog.preview[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+</style>

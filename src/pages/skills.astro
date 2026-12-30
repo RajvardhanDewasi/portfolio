@@ -1,0 +1,75 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { skills, projects, github } from "../content";
+---
+
+<Shell
+  title="Technical skills"
+  desc="Explore the programming languages, databases and development tools behind my projects."
+>
+  <div class="pagehead">
+    <h1>Technical skills</h1>
+    <p>Explore the tools and concepts behind each project.</p>
+  </div>
+  {skills.map(([group, ...items], i) => (
+    <details open={i === 0}>
+      <summary>
+        <small>0{i + 1}</small>
+        <h2>{group}</h2>
+      </summary>
+      {items.map((skill) => {
+        const firstGroup = skills.findIndex(([, ...entries]) => entries.includes(skill));
+        const id = "skill-" + (firstGroup === i ? skill : group + "-" + skill).replaceAll(" ", "-");
+        const examples = projects.filter(
+          (p) =>
+            p.stack.includes(skill) ||
+            skill === "GitHub" ||
+            (["Netlify", "Evidence validation", "HTML", "CSS"].includes(skill) &&
+              p.id === "triage") ||
+            (skill === "Transactions" && p.id === "paper") ||
+            (skill === "State management" && p.id === "agri")
+        );
+        return (
+          <div class="skill" id={id} tabindex="-1">
+            <strong>{skill}</strong>
+            <div>
+              {examples.length ? (
+                examples.map((p) => <a href={"/projects/" + p.slug + "/"}>{p.name} ↗</a>)
+              ) : (
+                <a href={github}>Study &amp; practice · GitHub ↗</a>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </details>
+  ))}
+  <script>
+    const groups = Array.from(document.querySelectorAll("details"));
+    groups.forEach((item, i) => {
+      if (history.state?.expanded) item.open = history.state.expanded[i];
+      item.ontoggle = () =>
+        history.replaceState({ ...history.state, expanded: groups.map((g) => g.open) }, "");
+    });
+    function revealSkill() {
+      let hash = location.hash.slice(1);
+      try {
+        hash = decodeURIComponent(hash);
+      } catch {
+        return;
+      }
+      const skill = document.getElementById(hash);
+      const section = skill?.closest("details");
+      if (!skill || !section) return;
+      section.open = true;
+      skill.focus({ preventScroll: true });
+      skill.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+    if (
+      (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type !==
+      "back_forward"
+    )
+      revealSkill();
+    window.addEventListener("hashchange", revealSkill);
+  </script>
+</Shell>

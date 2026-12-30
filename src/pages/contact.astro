@@ -1,0 +1,24 @@
+---
+import { me } from "../content";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contact {me.name}</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0;url=/#contact" />
+    <script is:inline>
+      location.replace("/#contact");
+    </script>
+  </head>
+  <body style="background:#090a0c;color:white">
+    <h1>
+      <a style="color:inherit" href="/#contact">
+        Contact {me.name}
+      </a>
+    </h1>
+  </body>
+</html>

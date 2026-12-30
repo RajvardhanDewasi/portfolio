@@ -1,0 +1,237 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { github, me } from "../content";
+---
+
+<Shell
+  title="Coding statistics"
+  desc="Public GitHub repositories, language breakdown, contribution calendar and recent activity for Rajvardhan Dewasi."
+>
+  <div class="pagehead">
+    <h1>Coding statistics</h1>
+    <p>Public GitHub activity and repository languages</p>
+  </div>
+  <div class="actions">
+    <a class="btn outline" href={github}>
+      GitHub / {me.github}{" "}
+      <span class="direction out" aria-hidden="true">
+        ↗
+      </span>
+    </a>
+    {me.codeforces && (
+      <a class="btn outline" href={"https://codeforces.com/profile/" + me.codeforces}>
+        Codeforces{" "}
+        <span class="direction out" aria-hidden="true">
+          ↗
+        </span>
+      </a>
+    )}
+    {me.leetcode && (
+      <a class="btn outline" href={"https://leetcode.com/u/" + me.leetcode}>
+        LeetCode{" "}
+        <span class="direction out" aria-hidden="true">
+          ↗
+        </span>
+      </a>
+    )}
+  </div>
+  <div id="stats" data-user={me.github} data-leet={me.leetcode}>
+    {me.leetcode && (
+      <section>
+        <h2>LeetCode</h2>
+        <div id="solved" role="status">
+          Loading solved problems…
+        </div>
+      </section>
+    )}
+    <section>
+      <h2>Contributions</h2>
+      <div id="calendar" role="status">
+        Loading contribution history…
+      </div>
+    </section>
+    <section>
+      <h2>Public repositories</h2>
+      <div id="repos" role="status">
+        Loading repositories…
+      </div>
+    </section>
+    <section>
+      <h2>Public activity</h2>
+      <div id="events" role="status">
+        Loading events…
+      </div>
+    </section>
+  </div>
+  <button class="copy" id="refresh">
+    Refresh data ↻
+  </button>
+  <script>
+    const user = document.getElementById("stats")!.dataset.user!;
+    const leet = document.getElementById("stats")!.dataset.leet;
+    const root = "https://api.github.com/users/" + user;
+    function add(parent: Element, tag: string, text: string) {
+      const item = document.createElement(tag);
+      item.textContent = text;
+      parent.append(item);
+      return item;
+    }
+    async function load(
+      id: string,
+      url: string,
+      render: (el: HTMLElement, data: any) => void,
+      force: boolean
+    ) {
+      const el = document.getElementById(id)!;
+      let cache,
+        retryAt = 0;
+      try {
+        retryAt = Number(localStorage.getItem(url + ":retry")) || 0;
+        cache = JSON.parse(localStorage.getItem(url) || "null");
+      } catch {}
+      el.setAttribute("aria-busy", "true");
+      el.textContent = "Loading…";
+      try {
+        if (force || !cache || Date.now() - cache.at > 3600000) {
+          if (retryAt > Date.now()) throw Error("Rate limited");
+          const r = await fetch(url, { signal: AbortSignal.timeout(9000) });
+          if (r.status === 429) {
+            retryAt = Date.now() + 1000 * (Number(r.headers.get("Retry-After")) || 300);
+            try {
+              localStorage.setItem(url + ":retry", String(retryAt));
+            } catch {}
+          }
+          if (!r.ok) throw Error();
+          cache = { at: Date.now(), data: await r.json() };
+          try {
+            localStorage.setItem(url, JSON.stringify(cache));
+          } catch {}
+        }
+        el.replaceChildren();
+        render(el, cache.data);
+      } catch {
+        el.replaceChildren();
+        if (cache) {
+          try {
+            render(el, cache.data);
+            add(el, "p", "Showing saved data.");
+          } catch {
+            el.textContent = "Data unavailable.";
+          }
+        } else {
+          el.textContent =
+            retryAt > Date.now() ? "Live updates paused by the provider. " : "Data unavailable. ";
+          const profile =
+            id === "solved" ? "https://leetcode.com/u/" + leet : "https://github.com/" + user;
+          (add(el, "a", "View profile ↗") as HTMLAnchorElement).href = profile;
+        }
+      }
+      el.removeAttribute("aria-busy");
+      if (cache) add(el, "small", "Fetched " + new Date(cache.at).toLocaleString());
+    }
+    const refresh = document.querySelector<HTMLButtonElement>("#refresh")!;
+    async function update(force = false) {
+      refresh.disabled = true;
+      refresh.setAttribute("aria-busy", "true");
+      refresh.textContent = "Refreshing…";
+      await Promise.all([
+        leet &&
+          load(
+            "solved",
+            "https://alfa-leetcode-api.onrender.com/" + encodeURIComponent(leet) + "/solved",
+            (el, data) => {
+              if (!Number.isInteger(data.solvedProblem)) throw Error();
+              add(el, "p", data.solvedProblem + " problems solved");
+              if ([data.easySolved, data.mediumSolved, data.hardSolved].every(Number.isInteger))
+                add(
+                  el,
+                  "p",
+                  data.easySolved +
+                    " easy · " +
+                    data.mediumSolved +
+                    " medium · " +
+                    data.hardSolved +
+                    " hard"
+                );
+            },
+            force
+          ),
+        load(
+          "repos",
+          root + "/repos?per_page=100&sort=updated",
+          (el, data) => {
+            const totals: Record<string, number> = {};
+            for (const r of data) {
+              const lang = r.language || "Unclassified";
+              totals[lang] = (totals[lang] || 0) + 1;
+            }
+            add(
+              el,
+              "p",
+              data.length +
+                " repositories by primary language" +
+                (data.length === 100 ? " (latest 100)" : "")
+            );
+            for (const [lang, n] of Object.entries(totals).sort((a, b) => b[1] - a[1])) {
+              const row = add(el, "div", lang + " · " + n);
+              const bar = add(row, "meter", "") as HTMLMeterElement;
+              bar.max = data.length;
+              bar.value = n;
+              bar.setAttribute("aria-label", lang);
+            }
+          },
+          force
+        ),
+        load(
+          "events",
+          root + "/events/public?per_page=6",
+          (el, data) => {
+            if (!data.length) add(el, "p", "No recent public events returned.");
+            for (const e of data) {
+              const row = add(
+                el,
+                "p",
+                new Date(e.created_at).toLocaleDateString() +
+                  " · " +
+                  e.type.replace("Event", "") +
+                  " / "
+              );
+              (add(row, "a", e.repo.name.split("/")[1]) as HTMLAnchorElement).href =
+                "https://github.com/" + e.repo.name;
+            }
+          },
+          force
+        ),
+        load(
+          "calendar",
+          "https://github-contributions-api.jogruber.de/v4/" + user + "?y=last",
+          (el, data) => {
+            const days = data.contributions;
+            add(
+              el,
+              "p",
+              days.reduce((s: number, d: any) => s + d.count, 0) +
+                " GitHub contributions · " +
+                days[0].date +
+                " to " +
+                days.at(-1).date
+            );
+            const grid = add(el, "div", "");
+            grid.className = "heat";
+            for (const d of days) {
+              const cell = add(grid, "i", "");
+              cell.title = d.date + " · " + d.count;
+              cell.className = "level" + d.level;
+            }
+          },
+          force
+        ),
+      ]);
+      refresh.disabled = false;
+      refresh.removeAttribute("aria-busy");
+      refresh.textContent = "Refresh data ↻";
+    }
+    refresh.onclick = () => update(true);
+    update();
+  </script>
+</Shell>

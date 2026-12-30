@@ -1,0 +1,396 @@
+/* The light is clipped separately to leave keyboard outlines unobstructed. */
+.showpiece {
+  position: relative;
+  isolation: isolate;
+}
+.spot {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--glide) var(--exit);
+  z-index: -1;
+}
+.showpiece:has(:focus-visible) .project-copy :is(h2, h3) {
+  color: var(--tint);
+}
+.showpiece:is(:hover, :focus-within) .outline {
+  border-color: color-mix(in srgb, var(--tint) 42%, transparent);
+}
+.shot::before,
+.expand-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--tint) 12%, transparent),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity var(--glide);
+}
+:is(.shot, .expand-image):is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .spot::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 520px;
+    aspect-ratio: 1;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--tint) 11%, transparent),
+      transparent
+    );
+    transform: translate3d(calc(var(--px, 0px) - 50%), calc(var(--py, 0px) - 50%), 0);
+    transition: transform 110ms ease-out;
+  }
+  [data-tracking] > .spot {
+    opacity: 1;
+    transition-duration: var(--quick);
+  }
+  .showpiece:hover::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 -6px;
+  }
+  .showpiece .project-copy :is(h2, h3) {
+    transition:
+      translate var(--glide) var(--ease),
+      color var(--glide);
+  }
+  .showpiece:hover .project-copy :is(h2, h3) {
+    translate: 2px 0;
+  }
+  .showpiece:hover .primary:not(:hover) .direction {
+    transform: translateX(2px);
+  }
+  .hello a.cta:hover {
+    transform: none;
+  }
+  .hello .pull {
+    translate: var(--px, 0) var(--py, 0);
+    transition: translate var(--glide) var(--return);
+  }
+  .hello [data-tracking] .pull {
+    transition: translate 110ms var(--ease);
+  }
+}
+.hello .cta .pull {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  pointer-events: none;
+}
+.send {
+  transition: transform var(--icon) var(--ease);
+}
+a:is(:hover, :focus-visible) .send {
+  transform: translate(2px, -1px);
+}
+a:is(:hover, :focus-visible) .direction.out {
+  transform: translate(2px, -2px);
+}
+a:focus-visible .git {
+  transform: scale(1.1);
+}
+:is(.btn.primary, .hello .cta:first-child, .scene .cta) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+:is(.btn.primary, .hello .cta:first-child, .scene .cta)::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+  pointer-events: none;
+  z-index: -1;
+  transform: translateX(-110%);
+  background: linear-gradient(110deg, transparent 28%, #ffffff70 48%, transparent 66%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.btn.primary, .hello .cta:first-child, .scene .cta):is(:hover, :focus-visible)::before {
+    animation: sweep var(--reveal) var(--standard);
+  }
+  @keyframes sweep {
+    to {
+      transform: translateX(110%);
+    }
+  }
+  a[download]:is(:hover, :focus-visible) :is(svg, .direction) {
+    animation: download var(--zoom) var(--ease);
+  }
+  @keyframes download {
+    45% {
+      transform: translateY(3px);
+    }
+  }
+  img.resolved {
+    animation: resolve var(--glide) var(--ease);
+  }
+  @keyframes resolve {
+    from {
+      opacity: 0.4;
+    }
+  }
+}
+/* One active indicator. Hover underlines still belong to individual destination links. */
+.indicator {
+  display: none;
+}
+@media (min-width: 901px) {
+  header #nav {
+    position: relative;
+  }
+  #nav.sliding .indicator {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    pointer-events: none;
+    height: 2px;
+    background: var(--ice);
+    border-radius: 2px;
+    transition:
+      transform var(--glide) var(--ease),
+      width var(--glide) var(--ease);
+  }
+  #nav.sliding a[aria-current]::after {
+    display: none;
+  }
+  #nav.sliding a:not([aria-current])::after {
+    height: 1px;
+    opacity: 0.6;
+  }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  header #nav {
+    animation: none;
+    transition:
+      opacity var(--icon),
+      translate var(--quick) var(--ease),
+      display var(--quick) allow-discrete;
+  }
+  #menu[aria-expanded="false"] + #nav {
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  #menu[aria-expanded="true"] + #nav {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    #menu[aria-expanded="true"] + #nav {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+}
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--layer-float);
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: var(--ice);
+  pointer-events: none;
+}
+body #top {
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  scale: 1;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transition:
+    opacity var(--quick),
+    scale var(--quick) var(--ease),
+    background var(--quick),
+    display var(--quick) allow-discrete;
+}
+body #top[hidden] {
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+}
+@starting-style {
+  body #top:not([hidden]) {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+#top svg {
+  transition: transform var(--icon) var(--ease);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #top:is(:hover, :focus-visible) svg {
+    transform: translateY(-3px);
+  }
+  ::view-transition-new(root) {
+    animation: page-in var(--page) var(--ease);
+  }
+  ::view-transition-old(root) {
+    animation: page-out var(--quick) var(--standard) both;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+  @keyframes page-out {
+    to {
+      opacity: 0;
+    }
+  }
+  ::view-transition-group(preview-triage),
+  ::view-transition-group(preview-paper),
+  ::view-transition-group(preview-agri) {
+    animation-duration: var(--page);
+    animation-timing-function: var(--ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .send,
+  .cta .pull,
+  a:hover .out {
+    transform: none !important;
+    translate: none !important;
+  }
+}
+html {
+  scrollbar-color: #526678 var(--ink);
+}
+/* All icon-only links also carry an accessible name. */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  z-index: 2;
+  content: attr(data-tip);
+  font:
+    500 12px/1.35 "DM Sans Variable",
+    sans-serif;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  background: #07121e;
+  color: var(--paper);
+  border-radius: 6px;
+  padding: 5px 8px;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 3px;
+  transition:
+    opacity var(--icon),
+    translate var(--icon) var(--ease);
+}
+[data-tip]:not([data-dismissed]):focus-visible::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (hover: hover) {
+  [data-tip]:not([data-dismissed]):hover::after {
+    opacity: 1;
+    translate: -50% 0;
+    transition-delay: 120ms;
+  }
+}
+a[href*="github.com"] {
+  --brand: #e6efff;
+}
+a[href*="linkedin.com"] {
+  --brand: #82c6ff;
+}
+a[href^="mailto:"] {
+  --brand: #80e8c0;
+}
+a[href*="leetcode.com"] {
+  --brand: #ffda92;
+}
+a[href*="codeforces.com"] {
+  --brand: #96d7ff;
+}
+.social a:is(:hover, :focus-visible),
+.networks a:is(:hover, :focus-visible),
+.actions .btn.outline:is(:hover, :focus-visible),
+footer div a:is(:hover, :focus-visible) {
+  color: var(--brand, var(--ice));
+  border-color: var(--brand, var(--edge));
+}
+.social a:is(:hover, :focus-visible) {
+  background: #102638;
+}
+footer a:focus-visible::after,
+.textlink:focus-visible::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  footer div a:is(:hover, :focus-visible) {
+    translate: 0 -2px;
+  }
+  .social a:focus-visible :is(svg, strong) {
+    transform: scale(1.1);
+  }
+}
+
+/* Keep social hints in the gap next to the icon row. */
+@media (min-width: 451px) {
+  .social a:nth-last-child(4) {
+    --remaining: 3;
+  }
+  .social a:nth-last-child(3) {
+    --remaining: 2;
+  }
+  .social a:nth-last-child(2) {
+    --remaining: 1;
+  }
+  .social a[data-tip]::after {
+    left: calc(100% + 13px + var(--remaining, 0) * 56px);
+    top: 50%;
+    bottom: auto;
+    translate: -3px -50%;
+  }
+  .social a[data-tip]:is(:hover, :focus-visible)::after {
+    translate: 0 -50%;
+  }
+}
+@media (max-width: 450px) {
+  .home .hello .actions {
+    margin-top: 30px;
+  }
+  .social a[data-tip]::after {
+    top: calc(100% + 4px);
+    bottom: auto;
+    padding: 3px 6px;
+  }
+}
+@media (max-width: 600px) {
+  body #top {
+    right: max(5px, env(safe-area-inset-right));
+    width: 40px;
+    height: 40px;
+  }
+  footer > span {
+    padding-right: 44px;
+  }
+}
+@media (hover: none) {
+  [data-tip]:hover:not(:focus-visible)::after {
+    opacity: 0;
+  }
+}

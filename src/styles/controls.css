@@ -1,0 +1,207 @@
+.btn,
+.cta,
+.controls :is(a, button),
+.networks a,
+.links a,
+.choices button,
+.toolbar button,
+.shelf-controls button,
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 15px;
+  border-radius: var(--control);
+  font:
+    550 14px/1.35 "DM Sans Variable",
+    sans-serif;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--paper);
+}
+.btn.primary,
+.cta {
+  background: var(--ice);
+  color: var(--ink);
+  border-color: transparent;
+}
+.btn.outline,
+.toolbar button:not([aria-pressed="true"]),
+.links a + a {
+  background: transparent;
+}
+.btn.ghost,
+.choices button:not([aria-pressed="true"]) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--grey);
+}
+.btn.back {
+  width: fit-content;
+  padding-inline: 10px;
+  margin-left: -10px;
+}
+.btn.icon {
+  width: 44px;
+  padding: 0;
+}
+.btn svg,
+.direction,
+.social :is(svg, strong),
+.down span,
+.nova-actions svg,
+header img {
+  display: inline-block;
+  flex: none;
+  transition: transform var(--icon) var(--ease);
+}
+.direction {
+  font-size: 17px;
+  line-height: 1;
+}
+:is(a, button, summary) {
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick),
+    box-shadow var(--quick),
+    transform var(--quick) var(--ease),
+    scale var(--press),
+    translate var(--quick) var(--ease);
+}
+:is(a, button, summary):focus-visible {
+  outline: 3px solid var(--ice);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #041521;
+}
+:is(a, button, summary):active:not(:disabled) {
+  scale: 0.98;
+}
+button:disabled {
+  opacity: 0.64;
+  cursor: default;
+}
+button[aria-busy="true"] {
+  cursor: progress;
+}
+.controls [data-state="success"] {
+  color: var(--mint);
+  border-color: #82e5c178;
+}
+.controls [data-state="error"] {
+  color: #ffb5af;
+  border-color: #ffb5af80;
+}
+@media (hover: hover) {
+  :is(
+      .btn,
+      .links a,
+      .toolbar button,
+      .choices button,
+      .networks a,
+      .controls a,
+      .controls button,
+      .shelf-controls button,
+      .copy,
+      #top
+    ):hover:not(:disabled) {
+    border-color: var(--edge);
+    background: #213747;
+    color: #cef2ff;
+    translate: 0 -2px;
+  }
+  .btn.primary:hover:not(:disabled) {
+    color: var(--ink);
+    background: #c2edff;
+  }
+  .back:is(:hover, :focus-visible) svg {
+    transform: translateX(-4px);
+  }
+  :is(a, button):hover .direction {
+    transform: translateX(4px);
+  }
+  a:hover .out {
+    transform: translate(2px, -2px);
+  }
+  .down:hover span {
+    transform: translateY(3px);
+  }
+  a:hover .git,
+  .social a:hover :is(svg, strong),
+  header a:hover img {
+    transform: scale(1.1);
+  }
+}
+header .cv-link {
+  min-height: 44px;
+  padding: 9px 14px;
+  background: #91dfff12;
+  border: 1px solid var(--edge);
+  border-radius: var(--control);
+}
+header .cv-link:after {
+  display: none;
+}
+header .cv-link:hover {
+  background: #91dfff29;
+}
+html.menu-open,
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+body header {
+  view-transition-name: masthead;
+}
+header #menu {
+  padding-inline: 12px;
+  border-radius: var(--control);
+  background: #08142580;
+}
+header nav a:after {
+  transform-origin: center;
+  border-radius: 4px;
+}
+body #top {
+  bottom: calc(16px + env(safe-area-inset-bottom));
+}
+@media (max-width: 900px) {
+  body header,
+  .home header {
+    top: calc(10px + env(safe-area-inset-top));
+  }
+  header #nav {
+    max-height: calc(100dvh - 95px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    box-shadow: var(--shadow);
+  }
+  #nav a {
+    min-height: 44px;
+  }
+  #nav .cv-link {
+    margin-top: 8px;
+  }
+  header #nav a[aria-current] {
+    color: var(--ice);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .btn,
+    .cta,
+    .social a,
+    .showpiece,
+    .moment,
+    .direction,
+    .btn svg,
+    .social svg,
+    header img,
+    .down span,
+    .nova-actions svg,
+    .shot img
+  ) {
+    translate: none !important;
+    scale: none !important;
+    transform: none !important;
+  }
+}

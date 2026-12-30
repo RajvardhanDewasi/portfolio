@@ -1,0 +1,122 @@
+---
+import Shell from "../../layouts/Shell.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { projects } from "../../content";
+---
+
+<Shell
+  title="Project library"
+  desc="Explore my engineering case studies in emergency communication, virtual trading and farm management."
+>
+  <div class="pagehead">
+    <h1>Project library</h1>
+    <p>Open a volume to explore the code, architecture and engineering decisions.</p>
+  </div>
+  <div class="library">
+    <div class="shelf-controls">
+      <button class="sound" aria-pressed="false">
+        Sound off
+      </button>
+      <button class="switch-view">List view</button>
+    </div>
+    <div class="shelf">
+      {projects.map((p, i) => (
+        <div class={"volume " + p.id}>
+          <button
+            class="spine"
+            aria-label={"Preview " + p.name}
+            aria-expanded={i === 0 ? "true" : "false"}
+            aria-controls={"book-" + i}
+          >
+            <span>0{i + 1}</span>
+            {p.name}
+          </button>
+          <ProjectCard project={p} index={i} library />
+        </div>
+      ))}
+    </div>
+  </div>
+  <script>
+    const shelf = document.querySelector(".shelf")!;
+    const sound = document.querySelector<HTMLButtonElement>(".sound")!;
+    const view = document.querySelector<HTMLButtonElement>(".switch-view")!;
+    let audio: AudioContext | undefined;
+    if (!window.AudioContext) sound.hidden = true;
+    sound.onclick = () => {
+      const enabled = sound.getAttribute("aria-pressed") !== "true";
+      if (enabled) {
+        audio ??= new AudioContext();
+        void audio.resume();
+      }
+      sound.textContent = enabled ? "Sound on" : "Sound off";
+      sound.setAttribute("aria-pressed", String(enabled));
+    };
+    const spines = document.querySelectorAll<HTMLButtonElement>(".spine");
+    function select(button: HTMLButtonElement, i: number) {
+      if (button.getAttribute("aria-expanded") === "true") return;
+      spines.forEach((item) => item.setAttribute("aria-expanded", String(item === button)));
+
+      if (audio && sound.getAttribute("aria-pressed") === "true") {
+        const tone = audio.createOscillator(),
+          gain = audio.createGain(),
+          now = audio.currentTime;
+        tone.frequency.value = [330, 392, 494][i % 3];
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        tone.connect(gain).connect(audio.destination);
+        tone.start();
+        tone.stop(now + 0.21);
+      }
+    }
+    spines.forEach((b, i) => {
+      b.onclick = () => {
+        select(b, i);
+        const cover = b.nextElementSibling!.querySelector<HTMLAnchorElement>(".cover")!;
+        cover.focus({ preventScroll: true });
+        if (matchMedia("(max-width:740px)").matches) cover.scrollIntoView({ block: "nearest" });
+      };
+    });
+    view.onclick = () => {
+      const list = shelf.classList.toggle("list");
+      view.textContent = list ? "Bookshelf view" : "List view";
+
+      sound.hidden = list || !window.AudioContext;
+    };
+    // Store the selected volume on this history entry so Back restores it.
+    const saved = history.state?.library;
+    if (saved) {
+      if (spines[saved.index]) select(spines[saved.index], saved.index);
+      if (saved.list) view.click();
+    }
+    shelf.addEventListener("click", (e) => {
+      if ((e.target as Element).closest(".showpiece a")) {
+        history.replaceState(
+          {
+            ...history.state,
+            library: {
+              index: Array.from(spines).findIndex(
+                (b) => b.getAttribute("aria-expanded") === "true"
+              ),
+              list: shelf.classList.contains("list"),
+            },
+          },
+          ""
+        );
+      }
+    });
+  </script>
+  <noscript>
+    <style is:global>
+      .shelf {
+        display: grid;
+      }
+      .shelf .spine,
+      .library .shelf-controls {
+        display: none;
+      }
+      .shelf:not(.list) .spine[aria-expanded="false"] + article {
+        display: grid;
+      }
+    </style>
+  </noscript>
+</Shell>

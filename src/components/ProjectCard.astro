@@ -1,0 +1,56 @@
+---
+import ProjectLinks from "./ProjectLinks.astro";
+import type { Project } from "../content";
+interface Props {
+  project: Project;
+  index: number;
+  library?: boolean;
+}
+const { project: p, index, library = false } = Astro.props;
+const Heading = library ? "h2" : "h3";
+const url = "/projects/" + p.slug + "/";
+---
+
+<article
+  class:list={["showpiece", p.id]}
+  id={library ? "book-" + index : undefined}
+  style={"--order:" + index}
+>
+  <span class="spot" aria-hidden="true"></span>
+  <a
+    class:list={["shot", { cover: library }]}
+    href={url}
+    style={"view-transition-name:preview-" + p.id}
+    aria-label={"Read " + p.name + " case study"}
+  >
+    <img
+      src={"/" + p.id + ".webp"}
+      alt={p.alt}
+      width="1440"
+      height="900"
+      loading={library && !index ? "eager" : "lazy"}
+      decoding="async"
+    />
+  </a>
+  <div class="project-copy">
+    <small>
+      0{index + 1} &nbsp;/&nbsp; {p.type}
+    </small>
+    <Heading>{p.name}</Heading>
+    <p>{p.summary}</p>
+    <ul class="tech-list" aria-label="Technology stack">
+      {p.stack.map((tech) => (
+        <li>{tech}</li>
+      ))}
+    </ul>
+    <div class="project-links">
+      <a class="btn primary" href={url} aria-label={"View case study for " + p.name}>
+        Case study{" "}
+        <span class="direction" aria-hidden="true">
+          →
+        </span>
+      </a>
+      <ProjectLinks project={p} />
+    </div>
+  </div>
+</article>

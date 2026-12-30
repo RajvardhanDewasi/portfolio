@@ -1,0 +1,55 @@
+---
+import { award } from "../content";
+---
+
+<section id="achievements" class="chapter" tabindex="-1" aria-labelledby="win-title">
+  <h2 id="win-title">Achievements</h2>
+  <article class="win">
+    <div>
+      <div class="tags">
+        <small>Hackathon</small>
+        <small>{award.place}</small>
+        <small>{award.program}</small>
+      </div>
+      <h3>{award.event}</h3>
+      <p>{award.story}</p>
+      <div class="links">
+        <a href={"/projects/" + award.project.slug + "/"}>
+          View {award.project.name}{" "}
+          <span class="direction out" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+        <a href="/achievements">
+          All achievements{" "}
+          <span class="direction" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    </div>
+    <div class="seal" aria-hidden="true">
+      <svg viewBox="0 0 200 200" fill="none" stroke="currentColor">
+        <circle cx="100" cy="100" r="96" stroke-dasharray="1 5" />
+        <circle cx="100" cy="100" r="86" opacity=".38" />
+        {[1, -1].map((dir) => (
+          <g transform={"translate(100 100) scale(" + dir + " 1)"}>
+            <path d="M-7 61Q-83 37-45-43" />
+            {Array.from({ length: 7 }, (_, i) => (
+              <path
+                transform={"rotate(" + (i * 16 - 52) + ") translate(-55 0)"}
+                fill="currentColor"
+                stroke="none"
+                d="M0 8Q-12 6-12-11Q-2-5 0 8M0 8Q11 4 10-10Q2-3 0 8"
+              />
+            ))}
+          </g>
+        ))}
+        <path fill="currentColor" d="M100 25l3 8 9 1-7 6 2 9-7-5-7 5 2-9-7-6 9-1z" />
+      </svg>
+      <span>
+        1<sup>st</sup>
+      </span>
+    </div>
+  </article>
+</section>

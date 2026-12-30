@@ -1,0 +1,138 @@
+---
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "@fontsource-variable/dm-sans";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "../styles/site.css";
+import "../styles/pages.css";
+import "../styles/landscape.css";
+import "../styles/journal.css";
+import "@fontsource/oxanium/latin-500.css";
+import signature from "@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2?url";
+import "../styles/projects.css";
+import BackButton from "../components/BackButton.astro";
+import "../styles/controls.css";
+import "../styles/finish.css";
+import "../styles/motion.css";
+import Navigation from "../components/Navigation.astro";
+import { me, github } from "../content";
+interface Props {
+  title: string;
+  desc: string;
+  scene?: boolean;
+  image?: string;
+}
+const { title, desc, scene, image = "/share.jpg" } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+const missing = title === "404";
+const canonical =
+  Astro.site && !missing ? new URL(path === "/" ? "/" : path + "/", Astro.site) : undefined;
+const full = title + " — " + me.name;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    {path === "/" && (
+      <link rel="preload" href={signature} as="font" type="font/woff2" crossorigin="anonymous" />
+    )}
+    <title>{full}</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#05131c" />
+    <link rel="icon" href="/rd.svg" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={full} />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content={desc} />
+    {Astro.site && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {title === "404" && <meta name="robots" content="noindex" />}
+  </head>
+  <body data-page={path.split("/")[1]} class:list={[{ scene, home: path === "/" }]}>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <Navigation path={path} />
+    <main id="main" tabindex="-1">
+      {path !== "/" && !path.startsWith("/projects/") && (
+        <BackButton
+          parent={
+            ["/skills", "/projects", "/about", "/achievements"].includes(path)
+              ? path.slice(1)
+              : "home"
+          }
+        />
+      )}
+      <slot />
+    </main>
+    <div class="progress" aria-hidden="true" hidden></div>
+    <button id="top" aria-label="Back to top" hidden>
+      <svg
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+      >
+        <path d="M12 20V4m-7 7 7-7 7 7" />
+      </svg>
+    </button>
+    <footer>
+      {!scene && (
+        <img
+          class="coast"
+          src="/coast.webp"
+          alt=""
+          width="1365"
+          height="768"
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+      <section class="signoff">
+        <a href="/">{me.name}</a>
+        <p>Full-stack developer · {me.location}</p>
+      </section>
+      <span>
+        © {new Date().getFullYear()} {me.name}
+      </span>
+      <div>
+        <a href="/#about">About</a>
+        <a href="/projects/">Projects</a>
+        <a href="/coding-stats/">Coding stats</a>
+        <a href={github}>
+          GitHub{" "}
+          <span class="direction out" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+        {me.linkedin && (
+          <a href={me.linkedin}>
+            LinkedIn{" "}
+            <span class="direction out" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        )}
+        {me.email && (
+          <a href={"mailto:" + me.email}>
+            Email{" "}
+            <span class="direction out" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        )}
+      </div>
+    </footer>
+    <script>
+      import "../return";
+      import "../motion";
+    </script>
+  </body>
+</html>

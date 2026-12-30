@@ -1,0 +1,211 @@
+---
+import { sections, me } from "../content";
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+const current = path.split("/")[1];
+---
+
+<header>
+  <a href="/#home" aria-label={me.name + " home"}>
+    <img src="/rd.svg" width="61" height="44" alt="RD" />
+  </a>
+  <button id="menu" aria-controls="nav" aria-expanded="false">
+    Menu ☰
+  </button>
+  <nav id="nav" aria-label="Main">
+    {sections.map((id) => (
+      <a href={"/#" + id} data-section={id} aria-current={current === id ? "page" : undefined}>
+        {id[0].toUpperCase() + id.slice(1)}
+      </a>
+    ))}
+    {me.resume && (
+      <a
+        href={me.resume}
+        class="cv-link"
+        aria-label="Résumé PDF, opens in new tab"
+        target="_blank"
+        rel="noopener"
+      >
+        Résumé{" "}
+        <span class="direction out" aria-hidden="true">
+          ↗
+        </span>
+      </a>
+    )}
+    <span aria-hidden="true" class="indicator"></span>
+  </nav>
+</header>
+<script>
+  const menu = document.querySelector<HTMLButtonElement>("#menu")!;
+  const header = menu.closest("header")!;
+  const topButton = document.querySelector<HTMLButtonElement>("#top")!;
+  const nav = header.querySelector("nav")!;
+  const indicator = nav.querySelector<HTMLElement>(".indicator")!;
+  const progress = document.querySelector<HTMLElement>(".progress")!;
+  const timeline = document.querySelector<HTMLElement>(".timeline");
+  const nodes = Array.from(timeline?.querySelectorAll("li") ?? []);
+  const motion = matchMedia("(prefers-reduced-motion:no-preference)");
+  let measure = true,
+    offsets: number[] = [];
+  function alignIndicator() {
+    const selected = nav.querySelector<HTMLElement>("[aria-current]");
+    if (!selected || !selected.offsetWidth || menu.offsetWidth) {
+      nav.classList.remove("sliding");
+      return;
+    }
+    indicator.style.transform = "translateX(" + selected.offsetLeft + "px)";
+    indicator.style.width = selected.offsetWidth + "px";
+    nav.classList.add("sliding");
+  }
+  const items = Array.from(header.querySelectorAll<HTMLAnchorElement>("[data-section]"))
+    .map((link) => ({ link, section: document.getElementById(link.dataset.section!) }))
+    .filter((item) => item.section);
+  function toggle(open: boolean) {
+    document.documentElement.classList.toggle("menu-open", open);
+    nav.inert = !open && matchMedia("(max-width:900px)").matches;
+    menu.setAttribute("aria-expanded", String(open));
+    menu.textContent = open ? "Close ×" : "Menu ☰";
+  }
+  menu.onclick = () => toggle(menu.getAttribute("aria-expanded") !== "true");
+  header.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest("a");
+    if (!link) return;
+    toggle(false);
+    if (link.target && menu.offsetWidth) menu.focus({ preventScroll: true });
+    if (link.hash && location.pathname === "/")
+      document.getElementById(link.hash.slice(1))?.focus({ preventScroll: true });
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!header.contains(event.target as Node) && menu.getAttribute("aria-expanded") === "true")
+      toggle(false);
+  });
+  header.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !header.contains(e.relatedTarget as Node)) toggle(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+      toggle(false);
+      menu.focus();
+    }
+  });
+  matchMedia("(max-width:900px)").addEventListener("change", () => toggle(false));
+  // Native fragment navigation owns scrolling, focus and browser history.
+  let frame = 0,
+    active = -1;
+  function sync() {
+    frame = 0;
+    const marker = Math.min(innerHeight * 0.29, 190);
+    let next = 0;
+    for (const [index, { section }] of items.entries()) {
+      if (section!.getBoundingClientRect().top <= Math.max(112, marker)) next = index;
+    }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) next = items.length - 1;
+    document.body.classList.toggle("scrolled", scrollY > 56);
+    const range = document.documentElement.scrollHeight - innerHeight;
+    const show = scrollY > Math.min(420, innerHeight * 0.6);
+    if (topButton.hidden !== !show) topButton.hidden = !show;
+    const long = range > innerHeight * 0.45 && motion.matches;
+    if (progress.hidden !== !long) progress.hidden = !long;
+    if (long)
+      progress.style.transform = "scaleX(" + Math.max(0, Math.min(1, scrollY / range)) + ")";
+    if (measure) {
+      offsets = nodes.map((node) => node.offsetTop + 11);
+      alignIndicator();
+      measure = false;
+    }
+    if (timeline && motion.matches) {
+      const line = innerHeight * 0.83 - timeline.getBoundingClientRect().top;
+      nodes.forEach((node, i) => {
+        const span = offsets[i + 1] - offsets[i];
+        node.classList.toggle("lit", line >= offsets[i]);
+        if (span > 0) {
+          const value = String(Math.max(0, Math.min(1, (line - offsets[i]) / span)));
+          if (node.style.getPropertyValue("--draw") !== value)
+            node.style.setProperty("--draw", value);
+        }
+      });
+    }
+    if (!items.length || (active === next && items[next].link.hasAttribute("aria-current"))) return;
+    items[active]?.link.removeAttribute("aria-current");
+    items[next].link.setAttribute("aria-current", "location");
+    active = next;
+    alignIndicator();
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(sync);
+  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  function resize() {
+    measure = true;
+    schedule();
+  }
+  motion.addEventListener("change", resize);
+  window.addEventListener("resize", resize);
+  window.addEventListener("hashchange", schedule);
+  const observer = new ResizeObserver(resize);
+  // Chrome can restore the intermediate offset of a fragment jump on a fast reload.
+  // Check once after layout settles. Never override a traversal or a new user gesture.
+  let interacted = false;
+  for (const type of ["wheel", "pointerdown", "touchstart", "keydown"]) {
+    window.addEventListener(
+      type,
+      () => {
+        interacted = true;
+      },
+      { once: true, passive: true }
+    );
+  }
+  window.addEventListener("pageshow", (event) => {
+    observer.observe(document.body);
+    observer.observe(nav);
+    if (timeline) observer.observe(timeline);
+    measure = true;
+    toggle(false);
+    const navigation = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    const target = items.find((item) => item.link.hash === location.hash)?.section;
+    if (!event.persisted && target && navigation?.type === "reload") {
+      document.fonts.ready.then(() =>
+        requestAnimationFrame(() => {
+          if (interacted || location.hash !== "#" + target.id) return;
+          const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+          if (target.getBoundingClientRect().top > inset + 8)
+            target.scrollIntoView({ behavior: "instant" });
+          sync();
+        })
+      );
+    }
+    schedule();
+  });
+  window.addEventListener("pagehide", () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    frame = 0;
+  });
+  document.fonts.ready.then(resize);
+  topButton.onclick = () => {
+    header.querySelector("a")?.focus({ preventScroll: true });
+    if (items.length && location.hash !== "#home") location.hash = "home";
+    else
+      scrollTo({
+        top: 0,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+  };
+  sync();
+</script>
+<style>
+  .cv-link {
+    color: #a5e6ff;
+  }
+  @media (min-width: 901px) {
+    header nav {
+      gap: clamp(14px, 1.7vw, 30px);
+    }
+    header {
+      max-width: 98vw;
+    }
+  }
+</style>
