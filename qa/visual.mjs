@@ -1,15 +1,16 @@
+import { output } from "./output.mjs";
 import { preview } from "astro";
 import { chromium } from "playwright";
 import sharp from "sharp";
 import { mkdirSync } from "node:fs";
-const folder = "qa/" + (process.argv[2] || "after");
+const folder = output + (process.argv[2] || "after");
 mkdirSync(folder, { recursive: true });
 const server = await preview({ server: { host: "127.0.0.1", port: 4380 } });
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  for (const width of [1440, 390]) {
+  for (const width of [1363, 390]) {
     const page = await browser.newPage({
-      viewport: { width, height: width === 390 ? 844 : 930 },
+      viewport: { width, height: width === 390 ? 844 : 936 },
       reducedMotion: "reduce",
     });
     page.on("pageerror", (e) => console.log("ERROR", e.message));
@@ -26,12 +27,13 @@ try {
       "/projects/triagedesk/",
       "/projects/paper-trading/",
       "/projects/agrisense/",
+      "/projects/techgiteasy/",
       "/missing",
       "/contact/",
     ];
     for (const [i, path] of urls.entries()) {
       await page.goto("http://127.0.0.1:4380" + path);
-      if (i === 10) await page.waitForURL("**/#contact");
+      if (path === "/contact/") await page.waitForURL("**/#contact");
       await page.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all(
@@ -85,9 +87,10 @@ try {
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await snap("footer");
       }
-      if (i === 1) {
+      if (i === 1 && width >= 1060) {
         await page.click(".switch-view");
-        await snap("list", { fullPage: true });
+        await page.click(".paper .spine");
+        await snap("shelf", { fullPage: true });
       }
       if (i === 6 && (await page.locator(".expand-image").count())) {
         await page.click(".expand-image");

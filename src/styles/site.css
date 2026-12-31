@@ -1,9 +1,11 @@
-@view-transition {
-  navigation: auto;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 :root {
   /* Compact navigation at 900px, single-column content at 740px */
-  --ink: #090c11;
+  --ink: #080f19;
   --box: #10161f;
   --raised: #18232e;
   --paper: #f6f7f4;
@@ -11,7 +13,7 @@
   --ice: #8bdbff;
   --mint: #82e5c1;
   --gold: #ffda92;
-  --line: #bad9ff32;
+  --line: #87cfff3d;
   --edge: #99dcff78;
   --radius: 16px;
   --control: 9px;
@@ -23,6 +25,7 @@
   --space-md: 20px;
   --space-lg: clamp(26px, 3.2vw, 46px);
   --shell: 1260px;
+  --rail: min(90vw, 1120px);
   --measure: 64ch;
   --press: 100ms;
   --icon: 180ms;
@@ -36,9 +39,9 @@
   --glide: 320ms;
   --reveal: 500ms;
   --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
-  --slab: "Oxanium", sans-serif;
+  --slab: "DM Sans Variable", sans-serif;
   --serif: "Newsreader Variable", Georgia, serif;
-  --mono: "IBM Plex Mono", monospace;
+  --mono: var(--slab);
   --pad: 6vw;
   color-scheme: dark;
   background: var(--ink);
@@ -188,7 +191,6 @@ h3 {
 h1 {
   font-size: clamp(54px, 8vw, 142px);
   margin: 28px 0;
-  animation: rise var(--reveal) var(--ease);
 }
 h2 {
   font-size: clamp(35px, 4vw, 76px);

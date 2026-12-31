@@ -13,49 +13,17 @@ import { me, study } from "../content";
       loading="lazy"
     />
     <div>
-      <div class="toolbar">
-        <span>● &nbsp;Open to internships</span>
-        <div role="group" aria-label="Profile view">
-          <button aria-controls="summary" aria-pressed="true">
-            About me
-          </button>
-          <button aria-controls="education" aria-pressed="false">
-            Education
-          </button>
-        </div>
-      </div>
       <div id="summary">
         <h3>{me.name}</h3>
         <p>
-          I study computer science in Bengaluru. My favourite problems sit behind the interface. How
-          do two trades share one account balance? How do you catch a detail an AI added to
-          someone’s report?
+          I study computer science at {study.school}. Building a trading simulator got me wondering
+          what happens after someone clicks Buy. Now I like tracing a request from the interface to
+          the database and back.
         </p>
         <a class="textlink" href="/about/">
           My development journey →
         </a>
       </div>
-      <div id="education" hidden>
-        <h3>{study.school}</h3>
-        <p>
-          {study.degree} · {study.dates} · GPA {study.grade}
-        </p>
-        <p>{study.contribution}</p>
-        <a href="/about">More about my background →</a>
-      </div>
     </div>
   </article>
 </section>
-<script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>(".profile button");
-  buttons.forEach((button) =>
-    button.addEventListener("click", () => {
-      history.replaceState({ ...history.state, profile: button.getAttribute("aria-controls") }, "");
-      buttons.forEach((item) => {
-        item.setAttribute("aria-pressed", String(item === button));
-        document.getElementById(item.getAttribute("aria-controls")!)!.hidden = item !== button;
-      });
-    })
-  );
-  if (history.state?.profile === "education") buttons[1].click();
-</script>

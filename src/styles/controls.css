@@ -4,7 +4,6 @@
 .networks a,
 .links a,
 .choices button,
-.toolbar button,
 .shelf-controls button,
 .copy {
   display: inline-flex;
@@ -28,7 +27,6 @@
   border-color: transparent;
 }
 .btn.outline,
-.toolbar button:not([aria-pressed="true"]),
 .links a + a {
   background: transparent;
 }
@@ -49,9 +47,7 @@
 }
 .btn svg,
 .direction,
-.social :is(svg, strong),
 .down span,
-.nova-actions svg,
 header img {
   display: inline-block;
   flex: none;
@@ -98,7 +94,6 @@ button[aria-busy="true"] {
   :is(
       .btn,
       .links a,
-      .toolbar button,
       .choices button,
       .networks a,
       .controls a,
@@ -129,7 +124,6 @@ button[aria-busy="true"] {
     transform: translateY(3px);
   }
   a:hover .git,
-  .social a:hover :is(svg, strong),
   header a:hover img {
     transform: scale(1.1);
   }
@@ -186,20 +180,7 @@ body #top {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(
-    .btn,
-    .cta,
-    .social a,
-    .showpiece,
-    .moment,
-    .direction,
-    .btn svg,
-    .social svg,
-    header img,
-    .down span,
-    .nova-actions svg,
-    .shot img
-  ) {
+  :is(.btn, .cta, .showpiece, .moment, .direction, .btn svg, header img, .down span, .shot img) {
     translate: none !important;
     scale: none !important;
     transform: none !important;

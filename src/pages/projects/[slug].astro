@@ -12,7 +12,12 @@ const previous = projects[(i + projects.length - 1) % projects.length];
 const next = projects[(i + 1) % projects.length];
 ---
 
-<Shell title={p.name + " case study"} desc={p.summary} image={"/" + p.id + ".webp"}>
+<Shell
+  title={p.name + " case study"}
+  desc={p.summary}
+  image={"/" + p.id + ".webp"}
+  imageAlt={p.alt}
+>
   <div class="trail">
     <BackButton parent="library" />
     <div role="navigation" aria-label="Breadcrumb">
@@ -27,7 +32,7 @@ const next = projects[(i + 1) % projects.length];
           Case study 0{i + 1} &nbsp; / &nbsp; {p.date}
         </small>
         <h1>{p.name}</h1>
-        <p>{p.summary}</p>
+        <p>{p.insight}</p>
         {p.id === award.project.id && (
           <a class="prize" href="/achievements/">
             ★ {award.place} · {award.event} →
@@ -68,11 +73,42 @@ const next = projects[(i + 1) % projects.length];
         <section>
           <small>02 / Engineering</small>
           <h2>Architecture</h2>
-          <ol>
-            {p.flow.map((step: string) => (
-              <li>{step}</li>
-            ))}
-          </ol>
+          <figure class="flow">
+            <ol aria-label="Data flow">
+              {p.flow.map((step: string, index: number) => (
+                <li>
+                  <strong>{step}</strong>
+                  {p.id === "triage" && index === 1 && (
+                    <span>
+                      Optional branch
+                      <br />
+                      Gemini → evidence check
+                    </span>
+                  )}
+                  {p.id === "paper" && index === 1 && (
+                    <span>Record trade → adjust cash → update holdings</span>
+                  )}
+                  {p.id === "agri" && index === 2 && (
+                    <span>
+                      Fields &amp; crops
+                      <br />
+                      Dashboard totals
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+            {p.id === "paper" && <p class="rollback">On failure → Roll back the transaction</p>}
+            <figcaption>{p.caption}</figcaption>
+          </figure>
+          <h3>{p.id === "tech" ? "Source example" : "Illustrative example"}</h3>
+          <p>{p.example}</p>
+          <a
+            class="textlink"
+            href={"https://github.com/RajvardhanDewasi/" + p.repo + "/blob/main/" + p.source}
+          >
+            Inspect the source ↗
+          </a>
           <h3>Technical challenge</h3>
           <p>{p.challenge}</p>
         </section>
@@ -109,6 +145,12 @@ const next = projects[(i + 1) % projects.length];
   .trail div {
     font: 12px var(--mono);
     color: var(--grey);
+  }
+  .trail [aria-label="Breadcrumb"] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 4px;
   }
   .trail a:hover {
     color: var(--ice);
@@ -181,14 +223,74 @@ const next = projects[(i + 1) % projects.length];
     padding-top: var(--space-lg);
     margin-top: var(--space-lg);
   }
+  .flow {
+    margin: 24px 0;
+  }
   ol {
-    list-style: decimal-leading-zero;
-    padding-left: 32px;
-    font: 14px/1.6 var(--mono);
+    display: flex;
+    align-items: stretch;
+    gap: 18px;
+    list-style: none;
+    padding: 0;
   }
   ol li {
-    padding: 12px 8px;
-    border-bottom: 1px solid var(--line);
+    flex: 1;
+    position: relative;
+    display: grid;
+    align-content: center;
+    text-align: center;
+    gap: 8px;
+    padding: 15px 6px;
+    border: 1px solid var(--line);
+    background: var(--box);
+    border-radius: 8px;
+    font: 14px/1.35 var(--slab);
+  }
+  ol li:has(span) {
+    border-color: var(--tint);
+    flex: 1.45;
+  }
+  ol strong {
+    font-weight: 550;
+  }
+  ol span {
+    font-size: 13px;
+    color: var(--tint);
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  ol li + li::before {
+    content: "→";
+    position: absolute;
+    right: 100%;
+    width: 20px;
+    top: calc(50% - 10px);
+    color: var(--tint);
+  }
+  .rollback {
+    color: var(--gold);
+    text-align: center;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  figcaption {
+    color: var(--grey);
+    font-size: 16px;
+  }
+  .textlink {
+    color: var(--ice);
+    width: fit-content;
+    font-size: 15px;
+  }
+  @media (max-width: 1060px) {
+    ol {
+      flex-direction: column;
+    }
+    ol li + li::before {
+      content: "↓";
+      top: -20px;
+      left: calc(50% - 10px);
+    }
   }
   .case-nav {
     margin-bottom: 18px;

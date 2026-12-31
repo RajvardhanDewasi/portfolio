@@ -1,3 +1,4 @@
+import { output } from "./output.mjs";
 import { preview } from "astro";
 import { chromium } from "playwright";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -103,8 +104,8 @@ try {
     });
   }, frames);
   assert(encoded.length > 10000);
-  mkdirSync("qa/motion", { recursive: true });
-  writeFileSync("qa/motion/portfolio.webm", Buffer.from(encoded, "base64"));
+  mkdirSync(output + "motion", { recursive: true });
+  writeFileSync(output + "motion/portfolio.webm", Buffer.from(encoded, "base64"));
   console.log("WebM decoded and written");
 } finally {
   await browser.close();

@@ -14,6 +14,7 @@ try {
     "/projects/triagedesk/",
     "/projects/paper-trading/",
     "/projects/agrisense/",
+    "/projects/techgiteasy/",
     "/skills/",
     "/achievements/",
     "/coding-stats/",
@@ -25,8 +26,8 @@ try {
       await page.evaluate(() =>
         document.querySelectorAll("details").forEach((el) => (el.open = true))
       );
-    for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
-      await page.setViewportSize({ width, height: width < 500 ? 780 : 900 });
+    for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1363, 1440, 1920]) {
+      await page.setViewportSize({ width, height: width === 1024 ? 635 : width < 500 ? 844 : 936 });
       await page.evaluate(() => document.fonts.ready);
       const issues = await page.evaluate(() => {
         const issues = [];
@@ -45,7 +46,7 @@ try {
       });
       if (issues.length) errors.push([path, width, issues]);
     }
-    console.log(path, "checked at nine widths");
+    console.log(path, "checked at ten widths");
   }
   console.log(errors);
   assert.deepEqual(errors, []);

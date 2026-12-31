@@ -204,9 +204,6 @@ meter::-webkit-meter-optimum-value {
     animation: none !important;
     transition: none !important;
   }
-  @view-transition {
-    navigation: none;
-  }
 }
 
 .skill {

@@ -33,6 +33,7 @@ const parents = new Map([
   ["/projects", "Projects"],
   ["/achievements", "Achievements"],
   ["/skills", "Skills"],
+  ["/about", "About"],
 ]);
 const study = location.pathname.startsWith("/projects/") && location.pathname.split("/")[2];
 const plain = (event: MouseEvent) =>
@@ -50,11 +51,11 @@ if (origin && origin.origin === location.origin && source?.destination === locat
   if (label && (study || path === "/")) {
     document.querySelectorAll<HTMLAnchorElement>("[data-back]").forEach((link) => {
       if (study) {
-        const fromAward = source.section === "achievements";
-        link.href = path === "/" ? (fromAward ? "/#achievements" : "/#projects") : origin.href;
+        const section = source.section || "projects";
+        const labelHome = section[0].toUpperCase() + section.slice(1);
+        link.href = path === "/" ? "/#" + section : origin.href;
         link.querySelector("span")!.textContent =
-          "Back to " +
-          (path === "/" ? (fromAward ? "Home · Achievements" : "Home · Projects") : label);
+          "Back to " + (path === "/" ? "Home · " + labelHome : label);
       }
       link.addEventListener("click", (event) => {
         if (!plain(event) || timeline?.entries()[timeline.currentEntry.index - 1]?.url !== prior)

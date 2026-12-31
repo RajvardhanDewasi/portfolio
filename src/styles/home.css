@@ -1,6 +1,5 @@
 body.home {
   --section-gap: clamp(66px, 7vw, 108px);
-  --rail: min(88vw, 1120px);
 }
 .home .down {
   text-align: center;
@@ -11,7 +10,7 @@ body.home {
   margin: var(--section-gap) auto 0;
 }
 .chapter h2 {
-  font: 500 clamp(34px, 4vw, 54px)/1.1 var(--slab);
+  font: 450 clamp(36px, 4vw, 56px)/1.1 var(--serif);
   letter-spacing: -0.045em;
 }
 .chapter > h2 {
@@ -40,8 +39,7 @@ body.home {
   margin-inline: auto;
 }
 .tags,
-.links,
-.toolbar {
+.links {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -98,19 +96,16 @@ body.home {
 .links {
   margin-top: 20px;
 }
-.links a,
-.toolbar button {
+.links a {
   font-size: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 10px 14px;
 }
-.links a:first-child,
-.toolbar button[aria-pressed="true"] {
+.links a:first-child {
   background: #ffffff13;
 }
-.links a:hover,
-.toolbar button:hover {
+.links a:hover {
   background: #173649;
 }
 .seal {
@@ -144,23 +139,6 @@ body.home {
   height: auto;
   border-radius: 15px;
 }
-.toolbar {
-  justify-content: space-between;
-  color: #85e7bb;
-  font-size: 13px;
-}
-.toolbar button {
-  color: var(--paper);
-  padding: 8px 12px;
-}
-.toolbar button + button {
-  margin-left: 4px;
-}
-#education a {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--ice);
-}
 @media (max-width: 740px) {
   .win,
   .profile {
@@ -176,14 +154,8 @@ body.home {
     flex-grow: 1;
     text-align: center;
   }
-  .toolbar button {
-    min-height: 42px;
-  }
 }
 
-#skills {
-  width: 100%;
-}
 #skills .chapter-head,
 .toolkit {
   width: var(--rail);
@@ -289,39 +261,35 @@ body.home {
   .chapter .textlink {
     font-size: 14px;
   }
-  .profile .toolbar {
-    gap: 14px;
-  }
 }
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes appear {
-    from {
-      opacity: 0.45;
-      transform: translateY(12px);
-    }
-  }
+.toolkit dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 0;
+}
+.toolkit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.toolkit .example-link {
+  color: var(--ice);
+  font-size: 14px;
+}
+.toolkit a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.chapter:not(#projects) {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(34px, 5vw, 66px);
 }
 
-.home .hello h1 {
-  white-space: nowrap;
-  height: 1.25em;
+#projects.chapter {
+  margin-top: clamp(28px, 4vw, 56px);
 }
-@media (max-width: 740px) {
-  .home .hello h1 {
-    font-size: min(10.4vw, 70px);
-  }
-  .home .hello {
-    min-width: 0;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .toolkit.enter {
-    animation: none;
-  }
-  .toolkit.enter div {
-    animation: appear var(--reveal) var(--ease) calc(var(--stagger) * var(--order)) backwards;
-  }
   .timeline li:not(:last-child)::after {
     content: "";
     position: absolute;

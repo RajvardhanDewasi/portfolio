@@ -1,6 +1,6 @@
 ---
 import ProjectLinks from "./ProjectLinks.astro";
-import type { Project } from "../content";
+import { award, type Project } from "../content";
 interface Props {
   project: Project;
   index: number;
@@ -11,15 +11,12 @@ const Heading = library ? "h2" : "h3";
 const url = "/projects/" + p.slug + "/";
 ---
 
-<article
-  class:list={["showpiece", p.id]}
-  id={library ? "book-" + index : undefined}
-  style={"--order:" + index}
->
+<article class:list={["showpiece", p.id]} id={library ? "book-" + index : undefined}>
   <span class="spot" aria-hidden="true"></span>
   <a
     class:list={["shot", { cover: library }]}
     href={url}
+    tabindex="-1"
     style={"view-transition-name:preview-" + p.id}
     aria-label={"Read " + p.name + " case study"}
   >
@@ -28,7 +25,8 @@ const url = "/projects/" + p.slug + "/";
       alt={p.alt}
       width="1440"
       height="900"
-      loading={library && !index ? "eager" : "lazy"}
+      loading={!index ? "eager" : "lazy"}
+      fetchpriority={library && !index ? "high" : "low"}
       decoding="async"
     />
   </a>
@@ -36,10 +34,16 @@ const url = "/projects/" + p.slug + "/";
     <small>
       0{index + 1} &nbsp;/&nbsp; {p.type}
     </small>
+    {library && <time>{p.date}</time>}
+    {p.id === "triage" && (
+      <strong class="ribbon">
+        ★ {award.place} · {award.event}
+      </strong>
+    )}
     <Heading>{p.name}</Heading>
-    <p>{p.summary}</p>
+    <p>{p.insight}</p>
     <ul class="tech-list" aria-label="Technology stack">
-      {p.stack.map((tech) => (
+      {p.highlights.map((tech) => (
         <li>{tech}</li>
       ))}
     </ul>

@@ -2,7 +2,7 @@
 const fine = matchMedia(
   "(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)"
 );
-const targets = document.querySelectorAll<HTMLElement>(".showpiece,.hello .cta");
+const targets = document.querySelectorAll<HTMLElement>(".showpiece,.hello .cta:first-child");
 let active: HTMLElement | null = null;
 let bounds: DOMRect | undefined;
 let frame = 0,
@@ -83,16 +83,4 @@ for (const image of document.querySelectorAll<HTMLImageElement>(".shot img,.expa
     image.addEventListener("load", () => image.classList.add("resolved"), { once: true });
 }
 
-// Escape dismisses a visible hint without moving focus.
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
-  document.querySelectorAll<HTMLElement>("[data-tip]:is(:focus,:hover)").forEach((item) => {
-    item.dataset.dismissed = "";
-    const clear = () => {
-      delete item.dataset.dismissed;
-    };
-    item.addEventListener("blur", clear, { once: true });
-    item.addEventListener("pointerleave", clear, { once: true });
-  });
-});
 export {};

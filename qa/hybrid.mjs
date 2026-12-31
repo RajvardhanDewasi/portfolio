@@ -1,3 +1,4 @@
+import { output } from "./output.mjs";
 import { preview } from "astro";
 import { chromium } from "playwright";
 import sharp from "sharp";
@@ -5,7 +6,7 @@ import assert from "node:assert/strict";
 const server = await preview({ server: { host: "127.0.0.1", port: 4396 } });
 const b = await chromium.launch({ channel: "chrome" });
 const base = "http://127.0.0.1:4396";
-const ids = ["home", "about", "skills", "projects", "experience", "achievements", "contact"];
+const ids = ["home", "projects", "about", "skills", "experience", "achievements", "contact"];
 const errors = [];
 try {
   for (const width of [1440, 320, 375, 390, 430, 768, 1024, 1280, 1920]) {
@@ -76,7 +77,7 @@ try {
     await check("projects");
     await p.click("#top");
     await check("home");
-    await p.click('.hello a[href="/#contact"]');
+    await navigate("contact");
     await check("contact");
     if (width === 1440 || width === 390) {
       for (const id of ids) {
@@ -87,7 +88,7 @@ try {
       await p.goto(base + "/contact/");
       await p.waitForURL("**/#contact");
       await check("contact");
-      for (const slug of ["triagedesk", "agrisense", "paper-trading"]) {
+      for (const slug of ["triagedesk", "agrisense", "paper-trading", "techgiteasy"]) {
         await p.goto(base + "/projects/" + slug + "/");
         assert.equal(await p.locator("h1").count(), 1);
         assert.equal(await p.locator(".case-nav a").count(), 2);
@@ -102,7 +103,7 @@ try {
       await sharp(await p.screenshot({ fullPage: true }))
         .resize({ width: width === 1440 ? 650 : 320 })
         .png()
-        .toFile("qa/hybrid" + width + ".png");
+        .toFile(output + "hybrid" + width + ".png");
     }
     await p.close();
     console.log("checked", width, errors.slice(-3));

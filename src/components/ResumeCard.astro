@@ -6,12 +6,20 @@ import "../nova/nova.css";
 <aside class="nova" aria-label="NOVA and résumé">
   <div class="nova-stage">
     <div class="nova-shadow"></div>
-    <button type="button" class="nova-bot" aria-label="Say hello to NOVA">
+    <button
+      type="button"
+      disabled
+      class="nova-bot"
+      aria-label="Say hello to NOVA"
+      aria-expanded="false"
+      aria-controls="nova-note"
+    >
       <img src="/nova.webp" alt="" width="600" height="500" />
       <canvas aria-hidden="true"></canvas>
     </button>
-    <div class="nova-greeting" hidden>
-      <span role="status">Hi, I&rsquo;m NOVA, Rajvardhan&rsquo;s digital companion.</span>
+    <div id="nova-note" class="nova-greeting" hidden>
+      <span role="status">Hi, I’m NOVA. Want to see the winning project?</span>
+      <a href="/projects/triagedesk/">Explore TriageDesk →</a>
       <button type="button" aria-label="Dismiss greeting">
         &times;
       </button>
@@ -24,24 +32,15 @@ import "../nova/nova.css";
       <i></i>
     </div>
   </div>
-  <div class="nova-actions">
-    <a download="Rajvardhan-Dewasi-Resume.pdf" href={me.resume}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6" />
-      </svg>
-      Download Résumé
-    </a>
-    <a href={me.resume} target="_blank" rel="noopener" class="nova-preview">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M2 12Q12-4 22 12Q12 28 2 12Z" />
-        <circle cx="12" cy="12" r="3" />
-      </svg>
-      Preview Résumé
-    </a>
-  </div>
+  <span class="nova-label" aria-hidden="true">
+    NOVA · Say hello
+  </span>
   <dialog aria-labelledby="pdf-title">
     <div class="pdf-toolbar">
       <span id="pdf-title">Résumé</span>
+      <a download="Rajvardhan-Dewasi-Resume.pdf" href={me.resume}>
+        Download PDF ↓
+      </a>
       <a href={me.resume} target="_blank" rel="noopener">
         Open PDF ↗
       </a>

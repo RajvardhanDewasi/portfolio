@@ -11,45 +11,34 @@ import { milestones } from "../content";
     <h1>Achievements</h1>
     <p>Hackathons and technical milestones</p>
   </div>
-  <div class="choices" role="group" aria-label="Filter milestones">
-    {["All", ...new Set(milestones.map((m) => m.kind))].map((kind, i) => (
-      <button aria-pressed={i ? "false" : "true"}>{kind}</button>
-    ))}
-  </div>
-  <section class="archive" aria-live="polite">
-    {milestones.map(({ project, kind, desc, prize }) => (
-      <a class="moment" data-kind={kind} href={"/projects/" + project.slug + "/"}>
-        <div>
-          <small style={prize ? "color:#ffe09c" : ""}>
-            {prize ? "★ 1st place · Hackathon" : kind}
-          </small>
-          <time>{project.date}</time>
-        </div>
-        <h2>{prize || project.name}</h2>
-        <p>{desc}</p>
-        <img
-          loading="lazy"
-          src={"/" + project.id + ".webp"}
-          alt={project.alt}
-          width="1440"
-          height="900"
-        />
-        <span>Read case study →</span>
-      </a>
+  <section class="archive">
+    {milestones.map(({ project, kind, desc, prize }, index) => (
+      <>
+        {index === 1 && <h2 class="milestone-group">Technical milestones</h2>}
+        <a
+          id={project.slug}
+          class="moment"
+          data-kind={kind}
+          href={"/projects/" + project.slug + "/"}
+        >
+          <div>
+            <small style={prize ? "color:#ffe09c" : ""}>
+              {prize ? "★ 1st place · Hackathon" : kind}
+            </small>
+            <time>{project.date}</time>
+          </div>
+          <h2>{prize || project.name}</h2>
+          <p>{desc}</p>
+          <img
+            loading="lazy"
+            src={"/" + project.id + ".webp"}
+            alt={project.alt}
+            width="1440"
+            height="900"
+          />
+          <span>Read case study →</span>
+        </a>
+      </>
     ))}
   </section>
-  <script>
-    const filters = document.querySelectorAll<HTMLButtonElement>(".choices button");
-    filters.forEach(
-      (btn, i) =>
-        (btn.onclick = () => {
-          history.replaceState({ ...history.state, filter: i }, "");
-          filters.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          document
-            .querySelectorAll<HTMLElement>(".moment")
-            .forEach((el) => (el.hidden = !!i && el.dataset.kind !== btn.textContent?.trim()));
-        })
-    );
-    if (history.state?.filter) filters[history.state.filter]?.click();
-  </script>
 </Shell>

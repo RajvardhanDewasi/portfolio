@@ -1,3 +1,4 @@
+import { output } from "./output.mjs";
 import { preview } from "astro";
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
@@ -5,7 +6,7 @@ import assert from "node:assert/strict";
 const s = await preview({ server: { host: "127.0.0.1", port: 4386 } });
 const browser = await chromium.launch({ channel: "chrome" });
 const base = "http://127.0.0.1:4386";
-mkdirSync("qa/motion", { recursive: true });
+mkdirSync(output + "motion", { recursive: true });
 const errors = [];
 const check = async (mode) => {
   const touch = mode === "touch",
@@ -23,7 +24,8 @@ const check = async (mode) => {
     if (e.type() === "error") errors.push(e.text());
   });
   const wait = (ms = 460) => p.waitForTimeout(ms);
-  const snap = async (name) => p.screenshot({ path: "qa/motion/" + mode + "-" + name + ".png" });
+  const snap = async (name) =>
+    p.screenshot({ path: output + "motion/" + mode + "-" + name + ".png" });
   const css = (sel, prop, pseudo = null) =>
     p
       .locator(sel)
@@ -67,26 +69,16 @@ const check = async (mode) => {
     assert.deepEqual(await btn.boundingBox(), rect);
     assert.equal(await btn.evaluate((el) => el.hasAttribute("data-tracking")), !reduced);
     if (!reduced) assert(Math.abs(parseFloat(await css(".pull", "translate"))) < 4);
-    await p.hover(".social a:first-child");
-    await wait();
-    assert.equal(await css(".social a", "opacity", "::after"), "1");
-    await snap("social");
-    await p.keyboard.press("Escape");
-    await wait();
-    assert.equal(await css(".social a", "opacity", "::after"), "0");
+    await p.hover(".email-link");
+    assert.match(await p.getAttribute(".email-link", "href"), /^mailto:/);
     await jump("#skills");
     await align("skills");
-    await p.mouse.move(550, 300);
-    await p.locator(".stack a[data-tip=JavaScript]").first().hover();
-    await wait();
-    assert.equal(await css(".stack a[data-tip=JavaScript]", "opacity", "::after"), "1");
     await snap("skills");
-    await p.keyboard.press("Tab");
-    await p.locator('.stack a[data-tip="C++"]').first().focus();
+    await p.locator('.toolkit a[href$="PostgreSQL"]').focus();
     await p.keyboard.press("Enter");
-    await p.waitForURL("**/skills/#skill-C%2B%2B");
+    await p.waitForURL("**/skills/#skill-PostgreSQL");
     await wait();
-    assert.equal(await p.evaluate(() => document.activeElement.id), "skill-C++");
+    assert.equal(await p.evaluate(() => document.activeElement.id), "skill-PostgreSQL");
     await p.goBack();
     await jump("#projects");
     await align("projects");

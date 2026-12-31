@@ -57,13 +57,13 @@ import { me, github } from "../content";
       </a>
     )}
     <a href="/coding-stats/">
-      Coding profiles{" "}
-      <span class="direction out" aria-hidden="true">
-        ↗
+      Coding statistics{" "}
+      <span class="direction" aria-hidden="true">
+        →
       </span>
     </a>
     {me.resume && (
-      <a download href={me.resume}>
+      <a download="Rajvardhan-Dewasi-Resume.pdf" href={me.resume}>
         Download résumé{" "}
         <span class="direction" aria-hidden="true">
           ↓
@@ -129,13 +129,13 @@ import { me, github } from "../content";
     border-radius: 20px;
   }
   h2 {
-    font: 500 clamp(38px, 4vw, 62px)/1.1 var(--slab);
+    font: 500 clamp(38px, 4vw, 62px)/1.1 var(--serif);
     letter-spacing: -0.04em;
     margin: 24px 0 12px;
   }
   .directory {
     margin: 38px auto 0;
-    max-width: 820px;
+    max-width: 850px;
     border: 1px solid #c1def338;
     background: #0c1016;
     border-radius: 18px;
@@ -176,9 +176,7 @@ import { me, github } from "../content";
     padding: 20px;
   }
   .method {
-    border: 1px solid var(--line);
-    padding: 18px;
-    border-radius: 14px;
+    padding: 4px;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) minmax(279px, auto);
     align-items: center;
@@ -195,7 +193,7 @@ import { me, github } from "../content";
     border-radius: 10px;
   }
   small {
-    font-size: 11px;
+    font-size: 12px;
     color: #aabbcb;
   }
   .controls {

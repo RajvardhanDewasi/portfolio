@@ -15,29 +15,10 @@ import "../styles/home.css";
   desc="Rajvardhan Dewasi, a Bengaluru-based computer science student and PromptWars winner. Explore full-stack projects, applied AI and database systems."
 >
   <Hero />
+  <FeaturedProjects />
   <Profile />
   <Toolkit />
-  <FeaturedProjects />
   <Experience />
   <Spotlight />
   <Connect />
-  <script>
-    if (
-      "IntersectionObserver" in window &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      const entries = new IntersectionObserver((changes) => {
-        changes.forEach(({ target, isIntersecting }) => {
-          if (!isIntersecting) return;
-          entries.unobserve(target);
-          target.classList.add("enter");
-        });
-      });
-      document
-        .querySelectorAll(".profile,.showpiece,.toolkit,.timeline li,.win,.directory")
-        .forEach((el) => {
-          entries.observe(el);
-        });
-    }
-  </script>
 </Shell>

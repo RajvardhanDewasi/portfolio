@@ -1,6 +1,7 @@
 /* Standalone pages share the same left edge and reading width. */
 body:not(.home) main {
-  padding-inline: max(5vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  max-width: var(--rail);
+  padding-inline: 0;
 }
 .pagehead {
   border-bottom: 1px solid var(--line);
@@ -141,24 +142,6 @@ summary {
 .moment:not(:hover) {
   color: var(--paper);
 }
-.home .panel {
-  background: linear-gradient(105deg, #06182de6, #0a243c70);
-  border-color: #dff7ff52;
-}
-.hello p:not(:first-child) {
-  font-size: clamp(16px, 1.2vw, 19px);
-  line-height: 1.6;
-}
-.hello h2 {
-  color: #e1f6ff;
-}
-.hello .cta {
-  gap: 10px;
-  min-height: 46px;
-}
-.home .social {
-  margin-top: 22px;
-}
 .profile img {
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
@@ -188,7 +171,7 @@ summary {
   color: var(--paper);
 }
 footer {
-  padding-inline: max(6vw, calc((100vw - 1120px) / 2));
+  padding-inline: max(5vw, calc((100vw - 1120px) / 2));
   padding-bottom: calc(28px + env(safe-area-inset-bottom));
 }
 footer div {
@@ -212,39 +195,6 @@ footer > span {
   }
   ::view-transition-group(masthead) {
     animation-duration: var(--quick);
-  }
-  .hello p:first-child,
-  .hello h2,
-  .hello p:nth-of-type(2),
-  .hello .social,
-  .hello .actions,
-  .pagehead,
-  .opening,
-  details[open] .skill {
-    animation: rise var(--reveal) var(--ease) backwards;
-  }
-  .home .hello h1 {
-    animation-duration: 1.05s;
-  }
-  .hello h2 {
-    animation-delay: 80ms;
-  }
-  .hello p:nth-of-type(2) {
-    animation-delay: 130ms;
-  }
-  .hello .social,
-  .hello .actions {
-    animation-delay: 180ms;
-  }
-  .enter,
-  .shelf.list .showpiece {
-    animation: appear var(--reveal) var(--ease) calc(var(--order, 0) * var(--stagger)) backwards;
-  }
-  .timeline li:nth-child(2) {
-    --order: 1;
-  }
-  .timeline li:nth-child(3) {
-    --order: 2;
   }
   dialog {
     transition:
@@ -289,26 +239,8 @@ footer > span {
   .bio aside small {
     max-width: 18ch;
   }
-  .profile .toolbar button,
   .choices button {
     min-height: 44px;
-  }
-}
-@media (min-width: 741px) and (max-width: 900px) {
-  .home .panel {
-    grid-template-columns: 1fr 1fr;
-    width: 92%;
-    padding: 3.5vw;
-    gap: 2.5vw;
-  }
-  .home .hello h1 {
-    font-size: 5.6vw;
-  }
-  .home .hello .actions {
-    gap: 8px;
-  }
-  .home .hello .cta {
-    padding-inline: 11px;
   }
 }
 @media (max-width: 740px) {
@@ -332,24 +264,11 @@ footer > span {
   .skill a {
     min-height: 44px;
   }
-  .home .panel {
-    gap: 18px;
-  }
-  .landing {
-    padding-top: calc(86px + env(safe-area-inset-top));
-  }
   .chapter-head a {
     min-height: 44px;
   }
   .profile img {
     width: 128px;
-  }
-  .home .hello .actions {
-    gap: 8px;
-  }
-  .hello .cta {
-    gap: 5px;
-    padding-inline: 11px;
   }
   .timeline li {
     padding-left: 20px;
@@ -365,10 +284,6 @@ footer > span {
   }
 }
 @media (max-width: 370px) {
-  .home .hello .cta {
-    padding-inline: 8px;
-    font-size: 12px;
-  }
   .bio aside {
     flex-wrap: wrap;
   }
@@ -378,18 +293,32 @@ footer > span {
   .chapter h2 {
     font-size: 30px;
   }
-  .profile .toolbar button {
-    padding: 7px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   :is(a, button, summary):active:not(:disabled) {
     scale: none;
   }
-  .social a:hover,
   .hello .cta:hover,
-  .moment:hover,
-  .nova-actions a:hover {
+  .moment:hover {
     transform: none;
   }
+}
+
+.milestone-group {
+  margin: 48px 0 22px;
+  font-size: clamp(29px, 3vw, 42px);
+}
+body:not(.home) .moment h2 {
+  font-family: var(--serif);
+}
+#stats .freshness {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 14px;
+}
+
+#freshness {
+  min-height: 1.6em;
+  margin: 20px 0 -20px;
+  font-size: 14px;
 }

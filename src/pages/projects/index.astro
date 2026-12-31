@@ -6,20 +6,20 @@ import { projects } from "../../content";
 
 <Shell
   title="Project library"
-  desc="Explore my engineering case studies in emergency communication, virtual trading and farm management."
+  desc="Explore my engineering case studies in emergency communication, virtual trading, farm management and developer tools."
 >
   <div class="pagehead">
     <h1>Project library</h1>
-    <p>Open a volume to explore the code, architecture and engineering decisions.</p>
+    <p>Explore the engineering decisions behind these {projects.length} projects.</p>
   </div>
   <div class="library">
-    <div class="shelf-controls">
-      <button class="sound" aria-pressed="false">
+    <div class="shelf-controls" hidden>
+      <button class="sound" hidden aria-pressed="false">
         Sound off
       </button>
-      <button class="switch-view">List view</button>
+      <button class="switch-view">Bookshelf view</button>
     </div>
-    <div class="shelf">
+    <div class="shelf list">
       {projects.map((p, i) => (
         <div class={"volume " + p.id}>
           <button
@@ -68,55 +68,66 @@ import { projects } from "../../content";
         tone.stop(now + 0.21);
       }
     }
-    spines.forEach((b, i) => {
-      b.onclick = () => {
-        select(b, i);
-        const cover = b.nextElementSibling!.querySelector<HTMLAnchorElement>(".cover")!;
-        cover.focus({ preventScroll: true });
-        if (matchMedia("(max-width:740px)").matches) cover.scrollIntoView({ block: "nearest" });
-      };
+    const wide = matchMedia("(min-width: 1060px)");
+    const saved = history.state?.library;
+    let preference: boolean = saved?.list ?? true;
+    try {
+      if (!saved) preference = localStorage.getItem("library-view") !== "shelf";
+    } catch {
+      /* Private browsing keeps the history preference. */
+    }
+    if (spines[saved?.index]) select(spines[saved.index], saved.index);
+    function remember() {
+      const index = Array.from(spines).findIndex((b) => b.getAttribute("aria-expanded") === "true");
+      history.replaceState({ ...history.state, library: { index, list: preference } }, "");
+    }
+    function sync() {
+      const list = !wide.matches || preference;
+      shelf.classList.toggle("list", list);
+      view.parentElement!.hidden = !wide.matches;
+      view.textContent = list ? "Bookshelf view" : "List view";
+      sound.hidden = list || !window.AudioContext;
+      if (list) {
+        sound.setAttribute("aria-pressed", "false");
+        sound.textContent = "Sound off";
+      }
+    }
+    function openVolume(index: number) {
+      select(spines[index], index);
+      remember();
+      spines[index]
+        .nextElementSibling!.querySelector<HTMLAnchorElement>(".primary")!
+        .focus({ preventScroll: true });
+    }
+    spines.forEach((button, i) => {
+      button.onclick = () => openVolume(i);
+    });
+    shelf.addEventListener("keydown", (event) => {
+      if (
+        !(event instanceof KeyboardEvent) ||
+        shelf.classList.contains("list") ||
+        event.altKey ||
+        event.metaKey ||
+        event.ctrlKey
+      )
+        return;
+      const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      if (!direction) return;
+      event.preventDefault();
+      const current = Array.from(spines).findIndex(
+        (b) => b.getAttribute("aria-expanded") === "true"
+      );
+      openVolume((current + direction + spines.length) % spines.length);
     });
     view.onclick = () => {
-      const list = shelf.classList.toggle("list");
-      view.textContent = list ? "Bookshelf view" : "List view";
-
-      sound.hidden = list || !window.AudioContext;
+      preference = !preference;
+      try {
+        localStorage.setItem("library-view", preference ? "list" : "shelf");
+      } catch {}
+      remember();
+      sync();
     };
-    // Store the selected volume on this history entry so Back restores it.
-    const saved = history.state?.library;
-    if (saved) {
-      if (spines[saved.index]) select(spines[saved.index], saved.index);
-      if (saved.list) view.click();
-    }
-    shelf.addEventListener("click", (e) => {
-      if ((e.target as Element).closest(".showpiece a")) {
-        history.replaceState(
-          {
-            ...history.state,
-            library: {
-              index: Array.from(spines).findIndex(
-                (b) => b.getAttribute("aria-expanded") === "true"
-              ),
-              list: shelf.classList.contains("list"),
-            },
-          },
-          ""
-        );
-      }
-    });
+    wide.addEventListener("change", sync);
+    sync();
   </script>
-  <noscript>
-    <style is:global>
-      .shelf {
-        display: grid;
-      }
-      .shelf .spine,
-      .library .shelf-controls {
-        display: none;
-      }
-      .shelf:not(.list) .spine[aria-expanded="false"] + article {
-        display: grid;
-      }
-    </style>
-  </noscript>
 </Shell>

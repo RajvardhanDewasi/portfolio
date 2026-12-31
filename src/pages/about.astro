@@ -22,7 +22,7 @@ import { me, study } from "../content";
     <article>
       <div class="biohead">
         <small>Open to internships</small>
-        <div class="choices">
+        <div class="choices" hidden>
           <button aria-pressed="true" aria-controls="story">
             About me
           </button>
@@ -42,8 +42,11 @@ import { me, study } from "../content";
           What if two orders use the same balance? What if one update succeeds and another fails?
           These are the questions that keep me interested in backend development.
         </p>
+        <a class="textlink" href="/projects/paper-trading/">
+          Follow a Buy order →
+        </a>
       </div>
-      <div id="study" hidden>
+      <div id="study">
         <h2>{study.school}</h2>
         <div class="line">
           <small>
@@ -82,6 +85,7 @@ import { me, study } from "../content";
       });
     }
     tabs.forEach((btn) => (btn.onclick = () => openPanel(btn)));
+    tabs[0].parentElement!.hidden = false;
     openPanel(tabs[0]);
   </script>
 </Shell>

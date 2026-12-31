@@ -1,3 +1,4 @@
+import { origin } from "./origin.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 
@@ -9,28 +10,35 @@ const routes = [...files]
   .filter((f) => f.endsWith("/index.html") && f !== "contact/index.html")
   .map((f) => "/" + f.slice(0, -10));
 routes.unshift("/");
-for (const required of ["/about/", "/projects/", "/skills/", "/coding-stats/", "/achievements/"])
+for (const required of [
+  "/about/",
+  "/projects/",
+  "/skills/",
+  "/coding-stats/",
+  "/achievements/",
+  "/projects/techgiteasy/",
+  "/projects/triagedesk/",
+  "/projects/paper-trading/",
+  "/projects/agrisense/",
+])
   assert(routes.includes(required), required);
-for (const id of ["home", "about", "skills", "projects", "experience", "achievements", "contact"])
+for (const id of ["home", "projects", "about", "skills", "experience", "achievements", "contact"])
   assert(read("index.html").includes('id="' + id + '"'), id);
-const domain = process.env.SITE_URL || (process.env.NETLIFY === "true" && process.env.URL);
-const origin = domain ? new URL(domain).origin : "https://preview.invalid";
 const assets = new Set();
 for (const path of routes) {
   const html = read(path.slice(1) + "index.html");
   assert.match(html, /<h1[ >]/);
-  if (domain) {
-    assert(html.includes('rel="canonical" href="' + origin + path + '"'), path);
-    assert(read("sitemap-0.xml").includes("<loc>" + origin + path + "</loc>"), path);
-  }
+  assert(html.includes('rel="canonical" href="' + origin + path + '"'), path);
+  assert(html.includes('property="og:url" content="' + origin + path + '"'), path);
+  assert(html.includes('property="og:image:alt"'), path);
+  const social = new URL(html.match(/property="og:image" content="([^"]+)"/)[1]);
+  assert(social.origin === origin && files.has(social.pathname.slice(1)), path);
+  assert(read("sitemap-0.xml").includes("<loc>" + origin + path + "</loc>"), path);
 }
-if (domain) {
-  assert(read("robots.txt").includes(origin + "/sitemap-index.xml"));
-  assert(read("sitemap-index.xml").includes(origin + "/sitemap-0.xml"));
-}
+assert(read("robots.txt").includes(origin + "/sitemap-index.xml"));
+assert(read("sitemap-index.xml").includes(origin + "/sitemap-0.xml"));
 assert(read("contact/index.html").includes("/#contact"));
-for (const name of ["404.html", "_headers", "resume.pdf", "share.jpg"])
-  assert(files.has(name), name);
+for (const name of ["404.html", "resume.pdf", "share.jpg"]) assert(files.has(name), name);
 for (const file of files) {
   if (!/\.(html|css|xml|js|txt)$/.test(file)) continue;
   const body = read(file);

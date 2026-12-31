@@ -5,10 +5,11 @@ export function mountNova(host: HTMLElement) {
   const events = new AbortController(),
     { signal } = events;
   const bot = host.querySelector<HTMLButtonElement>(".nova-bot")!;
+  bot.disabled = false;
   const canvas = bot.querySelector("canvas")!;
   const shadow = host.querySelector<HTMLElement>(".nova-shadow")!;
   const download = host.querySelector<HTMLAnchorElement>("a[download]")!;
-  const preview = host.querySelector<HTMLAnchorElement>(".nova-preview")!;
+  const preview = document.querySelector<HTMLAnchorElement>(".nova-preview")!;
   const dialog = host.querySelector("dialog")!,
     pdf = dialog.querySelector("iframe")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -101,30 +102,47 @@ export function mountNova(host: HTMLElement) {
     gesture = window.setTimeout(() => host.classList.remove("reacting"), 850);
   }
   const greeting = host.querySelector<HTMLElement>(".nova-greeting")!;
-  let greeted = false;
   const dismiss = () => {
+    if (greeting.hidden) return;
     if (greeting.contains(document.activeElement)) bot.focus({ preventScroll: true });
     greeting.hidden = true;
+    bot.setAttribute("aria-expanded", "false");
   };
   greeting.querySelector("button")!.addEventListener("click", dismiss, { signal });
   bot.addEventListener(
     "click",
     () => {
+      if (!greeting.hidden) return dismiss();
       react("wave");
-      if (greeted) return;
-      greeted = true;
-      try {
-        if (sessionStorage.getItem("nova-hello")) return;
-        sessionStorage.setItem("nova-hello", "1");
-      } catch {}
       greeting.hidden = false;
+      bot.setAttribute("aria-expanded", "true");
     },
     { signal }
   );
-  bot.addEventListener(
+  document.addEventListener(
     "keydown",
-    (e) => {
-      if (e.key === "Escape") dismiss();
+    (event) => {
+      if (event.key !== "Escape") return;
+      dismiss();
+      if (projection) {
+        clearTimeout(projection);
+        projection = 0;
+        host.classList.remove("projecting");
+      }
+    },
+    { signal }
+  );
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!host.contains(event.target as Node)) dismiss();
+    },
+    { signal }
+  );
+  host.addEventListener(
+    "focusout",
+    (event) => {
+      if (event.relatedTarget && !host.contains(event.relatedTarget as Node)) dismiss();
     },
     { signal }
   );
@@ -134,24 +152,28 @@ export function mountNova(host: HTMLElement) {
   preview.addEventListener(
     "click",
     (e) => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !dialog.showModal) return;
+      if (
+        navigator.pdfViewerEnabled === false ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        e.altKey ||
+        !dialog.showModal
+      )
+        return;
       e.preventDefault();
-      if (projection) return;
+      if (projection || dialog.open) return;
       react("project");
       if (!reduced.matches) host.classList.add("projecting");
       projection = window.setTimeout(
         () => {
           projection = 0;
           host.classList.remove("projecting");
-          if (navigator.pdfViewerEnabled === false) {
-            location.assign(preview.href);
-            return;
-          }
           pdf.src = pdf.dataset.src!;
           dialog.showModal();
           sync();
         },
-        reduced.matches ? 0 : 700
+        reduced.matches ? 0 : 340
       );
     },
     { signal }
@@ -161,6 +183,7 @@ export function mountNova(host: HTMLElement) {
     "close",
     () => {
       pdf.removeAttribute("src");
+      preview.focus({ preventScroll: true });
       sync();
     },
     { signal }
@@ -168,6 +191,7 @@ export function mountNova(host: HTMLElement) {
   window.addEventListener(
     "pagehide",
     (e) => {
+      dismiss();
       cancelAnimationFrame(raf);
       clearTimeout(projection);
       clearTimeout(gesture);

@@ -23,9 +23,9 @@ export const study = {
 };
 export const sections = [
   "home",
+  "projects",
   "about",
   "skills",
-  "projects",
   "experience",
   "achievements",
   "contact",
@@ -53,12 +53,15 @@ export const projects = [
     solution:
       "I used Gemini to extract candidate details, then checked them against the input. A rules engine sets a minimum urgency level. The handover keeps medical notes separate from the dispatcher script.",
     work: "For this hackathon project I worked on the path from free text to a reviewable incident form, including the local check that runs without a model response.",
-    flow: [
-      "Text or guided answers",
-      "Rules + optional Gemini",
-      "Evidence checks",
-      "Dispatcher script",
-    ],
+    insight:
+      "I built a review step that checks AI-extracted details against the original account before they enter a handover.",
+    highlights: ["JavaScript", "Node.js", "Gemini"],
+    source: "src/domain/verifier.js",
+    flow: ["Incident account", "Local rules", "Review", "Call script and handover"],
+    caption:
+      "Local checks run without a network connection. Optional Gemini suggestions pass through evidence checks before review. TriageDesk does not diagnose, dispatch help or place a call.",
+    example:
+      "If the account only mentions a bus stop, a street number suggested by the model has no supporting text. The location still needs confirmation.",
     challenge:
       "A model can sound certain about missing facts. The verifier rejects unsupported fields, and the interface asks the user to confirm photo observations.",
     lesson:
@@ -87,7 +90,15 @@ export const projects = [
     solution:
       "The simulator gives each user a virtual balance, a portfolio and a history of orders. The server checks the asset price and available funds before applying a purchase.",
     work: "I connected the React trading screens to authenticated Express routes and wrote database operations for balances, holdings and trade history.",
-    flow: ["React order form", "JWT middleware", "Express trade route", "PostgreSQL transaction"],
+    insight:
+      "I grouped the balance, holdings and trade history updates in one PostgreSQL transaction so a failed order can roll back.",
+    highlights: ["React", "Express", "PostgreSQL"],
+    source: "backend/routes/trade.js",
+    flow: ["Authenticated order", "PostgreSQL transaction", "Commit"],
+    caption:
+      "The Express route starts a transaction, checks the order and inserts the trade. A trigger updates cash. An error before commit rolls back all related writes.",
+    example:
+      "If the holdings update fails after the trade is recorded, rollback removes the new trade and restores the previous balance.",
     challenge:
       "A buy involves several writes. I grouped them in a transaction so an error can roll back the changes together.",
     lesson:
@@ -116,17 +127,58 @@ export const projects = [
     solution:
       "AgriSense separates the tasks into dedicated views with a shared dashboard. The public demo starts with sample records and resets on refresh.",
     work: "I built the dashboard layout, reusable form controls and the shared React state that connects farms to their fields and crops.",
-    flow: ["Demo records", "Context provider", "Farm and crop views", "Dashboard totals"],
+    insight:
+      "I used React Context to keep fields, crops and dashboard totals in sync during a demo session.",
+    highlights: ["React", "React Context", "Tailwind CSS"],
+    source: "src/context/AppContext.jsx",
+    flow: ["Demo data and edits", "Shared React Context", "Views"],
+    caption:
+      "Field records, crop views and dashboard totals all read the same in-memory state. Refreshing the public demo restores its sample data.",
+    example:
+      "Adding a harvest multiplies quantity by selling price. The dashboard includes that revenue in the estimated profit for the session.",
     challenge:
       "A field can appear in several views. Keeping a single source of records in Context lets each view read the same changes during a session.",
     lesson:
       "Building the navigation made me think about the data model first. The relationships between records helped decide which fields belonged in each form.",
     next: "I would add persistent storage and account access, then test field entry on phones with intermittent connectivity.",
   },
+  {
+    slug: "techgiteasy",
+    id: "tech",
+    name: "TechGitEasy",
+    featured: false,
+    features: ["Source-linked dependencies", "Impact analysis", "Test discovery"],
+    type: "Developer tools",
+    date: "December 2026",
+    repo: "TechGitEasy",
+    live: "https://techgiteasy.vercel.app/",
+    stack: ["TypeScript", "Next.js", "React", "JavaScript"],
+    highlights: ["TypeScript", "Next.js", "React"],
+    alt: "TechGitEasy dependency graph with network.ts selected and its importers highlighted",
+    summary: "A browser workspace for exploring the impact of JavaScript and TypeScript changes.",
+    insight:
+      "I connected dependency paths to source locations so developers can inspect why a change might affect another module.",
+    problem:
+      "A search for a function name can miss dependencies several imports away. That makes it hard to choose what to review after a change.",
+    solution:
+      "The workspace turns supported imports into a graph. Following incoming edges reveals direct and indirect dependents.",
+    work: "I built a browser-based workflow for exploring a repository, tracing callers and choosing regression tests. The key decision was to make the path behind each result inspectable.",
+    source: "src/analysis/graph/network.ts",
+    flow: ["JS or TS files", "Dependency graph", "Reverse traversal", "Review paths"],
+    caption:
+      "A traversal follows imports back to callers. The workspace links supported relationships to the source for review.",
+    example:
+      "In the published architecture view, trace.ts imports network.ts. Following the chain through job.ts leads to review.tsx.",
+    challenge:
+      "Cycles can send a traversal back to a module it already visited. Tracking visited modules bounds the search.",
+    lesson:
+      "A path through named source files is more useful during review than a count of potentially affected files.",
+    next: "I would compare suggested test paths with coverage from more repositories, especially those that load modules dynamically.",
+  },
 ];
 export const skills = [
-  ["Programming languages", "Python", "JavaScript", "SQL", "Java", "C++", "C"],
-  ["Frontend development", "React", "Tailwind CSS", "React Context", "HTML", "CSS"],
+  ["Programming languages", "TypeScript", "Python", "JavaScript", "SQL", "Java", "C++", "C"],
+  ["Frontend development", "React", "Next.js", "Tailwind CSS", "React Context", "HTML", "CSS"],
   ["Backend development", "Node.js", "Express", "JWT", "Netlify Functions", "Gemini"],
   ["Databases", "PostgreSQL", "SQL"],
   ["Developer tools", "Git", "VS Code", "IntelliJ IDEA", "GitHub", "Vite", "Netlify"],
@@ -149,7 +201,12 @@ export const award = {
     "I won first place with TriageDesk. It turns a bystander’s account of an emergency into a short call script and flags details that still need confirmation.",
 };
 export const milestones = [
-  { project: award.project, kind: "Hackathon", desc: award.story, prize: award.event },
+  {
+    project: award.project,
+    kind: "Hackathon",
+    desc: "TriageDesk won first place in Build with AI. My entry focused on keeping unconfirmed details out of an emergency handover.",
+    prize: award.event,
+  },
   {
     project: projects.find((p) => p.id === "agri")!,
     kind: "Frontend milestone",
@@ -168,7 +225,12 @@ export const journey = [
     detail: study.degree + " · " + study.focus + " · GPA " + study.grade,
     text: "My coursework covers data structures, algorithms and database management.",
   },
-  { period: "2025", title: "DisasterED", detail: study.hackathon, text: study.contribution },
+  {
+    period: "2025",
+    title: "DisasterED",
+    detail: "Student hackathon · " + study.hackathon,
+    text: study.contribution,
+  },
   {
     period: "2024",
     title: "Pacman",

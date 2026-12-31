@@ -36,6 +36,50 @@ const current = path.split("/")[1];
     )}
     <span aria-hidden="true" class="indicator"></span>
   </nav>
+  <noscript>
+    <style is:global>
+      .controls button,
+      .nova-label,
+      #stats {
+        display: none;
+      }
+      @media (max-width: 900px) {
+        body header,
+        .home header {
+          position: relative;
+          top: 0;
+          display: block;
+          white-space: normal;
+          transform: none;
+          left: auto;
+          margin: auto;
+        }
+        header #menu {
+          display: none;
+        }
+        header #menu[aria-expanded="false"] + #nav {
+          pointer-events: auto;
+          opacity: 1;
+          translate: none;
+        }
+        body header #nav {
+          display: flex;
+          position: static;
+          flex-wrap: wrap;
+          padding: 0;
+          gap: 0 14px;
+          border: 0;
+          max-height: none;
+          opacity: 1;
+          pointer-events: auto;
+          translate: none;
+        }
+        .home .landing {
+          padding-top: 25px;
+        }
+      }
+    </style>
+  </noscript>
 </header>
 <script>
   const menu = document.querySelector<HTMLButtonElement>("#menu")!;

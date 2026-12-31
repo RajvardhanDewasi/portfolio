@@ -1,3 +1,4 @@
+import { output } from "./output.mjs";
 import { preview } from "astro";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -42,15 +43,19 @@ try {
     await p.goBack();
     await p.waitForSelector("#projects");
     await go("/projects/");
-    await p.click(".paper .spine");
-    await back(".paper .cover");
-    await p.click(".switch-view");
+    assert.equal(await p.locator(".cover:visible").count(), 4);
+    if (width >= 1060) {
+      await p.click(".switch-view");
+      await p.click(".paper .spine");
+      await back(".paper .primary");
+      await p.click(".switch-view");
+    }
     await back(".agri .primary");
-    assert.equal(await p.locator(".cover:visible").count(), 3);
+    assert.equal(await p.locator(".cover:visible").count(), 4);
     await go("/achievements/");
-    await p.click(".choices button:last-child");
+    assert.equal(await p.locator(".choices button").count(), 0);
     await back(".moment:visible");
-    assert.equal(await p.locator(".moment:visible").count(), 1);
+    assert.equal(await p.locator(".moment:visible").count(), 3);
     await go("/skills/");
     await p.locator("summary").nth(1).click();
     await back('details:nth-of-type(2) a[href^="/projects"]');
@@ -86,7 +91,7 @@ try {
   ]);
   console.log("Hover", state);
   assert(state[0].includes("-5px") && state[1] !== "none");
-  await p.screenshot({ path: "qa/hover.png" });
+  await p.screenshot({ path: output + "hover.png" });
   await p.mouse.down();
   await p.waitForTimeout(160);
   assert.equal(await card.locator(".primary").evaluate((el) => getComputedStyle(el).scale), "0.98");

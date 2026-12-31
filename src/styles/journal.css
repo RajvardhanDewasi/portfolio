@@ -60,7 +60,7 @@ body:not(.home) h1,
 .bio h2,
 summary h2,
 #stats h2 {
-  font-family: var(--slab);
+  font-family: var(--serif);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.15;
@@ -231,7 +231,7 @@ footer:has(.coast)::before {
 footer:has(.coast)::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(var(--ink), #061322b8 45%, #050911ec 95%);
+  background: linear-gradient(var(--ink), #081f35bb 45%, #050e1aec 95%);
 }
 .signoff {
   grid-row: 1;
@@ -316,24 +316,6 @@ footer > span {
   }
 }
 
-.hello .social {
-  margin-top: 16px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hello h1 {
-    animation: signature 1.55s cubic-bezier(0.42, 0, 0.23, 1) both;
-  }
-  @keyframes signature {
-    from {
-      clip-path: inset(-40% 108% -50% -15%);
-      transform: translateY(5px);
-    }
-    to {
-      clip-path: inset(-40% -15% -50% -15%);
-      transform: translateY(0);
-    }
-  }
-}
 .home footer {
   padding-top: clamp(120px, 13vw, 205px);
 }

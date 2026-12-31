@@ -24,6 +24,7 @@ import { skills, projects, github } from "../content";
           (p) =>
             p.stack.includes(skill) ||
             skill === "GitHub" ||
+            skill === "Git" ||
             (["Netlify", "Evidence validation", "HTML", "CSS"].includes(skill) &&
               p.id === "triage") ||
             (skill === "Transactions" && p.id === "paper") ||
@@ -34,9 +35,9 @@ import { skills, projects, github } from "../content";
             <strong>{skill}</strong>
             <div>
               {examples.length ? (
-                examples.map((p) => <a href={"/projects/" + p.slug + "/"}>{p.name} ↗</a>)
+                examples.map((p) => <a href={"/projects/" + p.slug + "/"}>{p.name} →</a>)
               ) : (
-                <a href={github}>Study &amp; practice · GitHub ↗</a>
+                <span>Study &amp; practice</span>
               )}
             </div>
           </div>
@@ -44,6 +45,9 @@ import { skills, projects, github } from "../content";
       })}
     </details>
   ))}
+  <a class="textlink" href={github}>
+    More work on GitHub ↗
+  </a>
   <script>
     const groups = Array.from(document.querySelectorAll("details"));
     groups.forEach((item, i) => {

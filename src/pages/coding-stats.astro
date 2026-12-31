@@ -9,7 +9,10 @@ import { github, me } from "../content";
 >
   <div class="pagehead">
     <h1>Coding statistics</h1>
-    <p>Public GitHub activity and repository languages</p>
+    <p>
+      GitHub repositories, contribution history and public activity, plus solved problems on
+      LeetCode.
+    </p>
   </div>
   <div class="actions">
     <a class="btn outline" href={github}>
@@ -35,6 +38,10 @@ import { github, me } from "../content";
       </a>
     )}
   </div>
+  <p id="freshness" role="status"></p>
+  <noscript>
+    <p>Enable JavaScript for live counts or use the profile links above.</p>
+  </noscript>
   <div id="stats" data-user={me.github} data-leet={me.leetcode}>
     {me.leetcode && (
       <section>
@@ -63,10 +70,11 @@ import { github, me } from "../content";
       </div>
     </section>
   </div>
-  <button class="copy" id="refresh">
+  <button class="copy" id="refresh" hidden>
     Refresh data ↻
   </button>
   <script>
+    import { groupActivity } from "../activity";
     const user = document.getElementById("stats")!.dataset.user!;
     const leet = document.getElementById("stats")!.dataset.leet;
     const root = "https://api.github.com/users/" + user;
@@ -76,6 +84,29 @@ import { github, me } from "../content";
       parent.append(item);
       return item;
     }
+    const freshness = document.getElementById("freshness")!;
+    type Snapshot = { id: string; at: number; saved: boolean };
+    function updateFreshness(entries: Snapshot[]) {
+      const ages = entries.map((entry) => Math.max(0, Math.floor((Date.now() - entry.at) / 60000)));
+      const together =
+        entries.length > 1 &&
+        ages.every((age) => age === ages[0] && age < 60) &&
+        entries.every((entry) => entry.saved === entries[0].saved);
+      const ageText = (minutes: number) => {
+        if (!minutes) return "just now";
+        if (minutes < 60) return minutes + " min ago";
+        if (minutes < 1440) return Math.floor(minutes / 60) + " h ago";
+        return Math.floor(minutes / 1440) + " d ago";
+      };
+      const describe = (entry: Snapshot, i: number) =>
+        (entry.saved ? "Cached · " : "Updated ") + ageText(ages[i]);
+      freshness.textContent = together ? describe(entries[0], 0) : "";
+      if (!together)
+        entries.forEach((entry, i) => {
+          add(document.getElementById(entry.id)!, "small", describe(entry, i)).className =
+            "freshness";
+        });
+    }
     async function load(
       id: string,
       url: string,
@@ -83,11 +114,13 @@ import { github, me } from "../content";
       force: boolean
     ) {
       const el = document.getElementById(id)!;
+      let saved = true;
       let cache,
         retryAt = 0;
       try {
         retryAt = Number(localStorage.getItem(url + ":retry")) || 0;
         cache = JSON.parse(localStorage.getItem(url) || "null");
+        if (!Number.isFinite(cache?.at)) cache = null;
       } catch {}
       el.setAttribute("aria-busy", "true");
       el.textContent = "Loading…";
@@ -102,21 +135,27 @@ import { github, me } from "../content";
             } catch {}
           }
           if (!r.ok) throw Error();
-          cache = { at: Date.now(), data: await r.json() };
+          const data = await r.json();
+          el.replaceChildren();
+          render(el, data);
+          cache = { at: Date.now(), data };
+          saved = false;
           try {
             localStorage.setItem(url, JSON.stringify(cache));
           } catch {}
+        } else {
+          el.replaceChildren();
+          render(el, cache.data);
         }
-        el.replaceChildren();
-        render(el, cache.data);
       } catch {
         el.replaceChildren();
         if (cache) {
           try {
             render(el, cache.data);
-            add(el, "p", "Showing saved data.");
+            add(el, "p", "Refresh unavailable. Showing saved data.");
           } catch {
-            el.textContent = "Data unavailable.";
+            cache = null;
+            el.textContent = "Data unavailable. Try refreshing.";
           }
         } else {
           el.textContent =
@@ -127,14 +166,15 @@ import { github, me } from "../content";
         }
       }
       el.removeAttribute("aria-busy");
-      if (cache) add(el, "small", "Fetched " + new Date(cache.at).toLocaleString());
+      if (cache && Number.isFinite(cache.at)) return { id, at: cache.at, saved };
     }
     const refresh = document.querySelector<HTMLButtonElement>("#refresh")!;
     async function update(force = false) {
       refresh.disabled = true;
       refresh.setAttribute("aria-busy", "true");
       refresh.textContent = "Refreshing…";
-      await Promise.all([
+      freshness.textContent = "";
+      const entries = await Promise.all([
         leet &&
           load(
             "solved",
@@ -160,6 +200,11 @@ import { github, me } from "../content";
           "repos",
           root + "/repos?per_page=100&sort=updated",
           (el, data) => {
+            if (!Array.isArray(data)) throw Error("Invalid repositories");
+            if (!data.length) {
+              add(el, "p", "No public repositories returned.");
+              return;
+            }
             const totals: Record<string, number> = {};
             for (const r of data) {
               const lang = r.language || "Unclassified";
@@ -186,18 +231,25 @@ import { github, me } from "../content";
           "events",
           root + "/events/public?per_page=6",
           (el, data) => {
+            if (!Array.isArray(data)) throw Error("Invalid events");
             if (!data.length) add(el, "p", "No recent public events returned.");
-            for (const e of data) {
-              const row = add(
+            const groups = groupActivity(data);
+            for (const group of groups) {
+              const label =
+                group.type === "PushEvent"
+                  ? group.count + (group.count === 1 ? " push" : " pushes")
+                  : group.type.replace(/Event$/, "");
+              const row = add(el, "p", group.day + " · " + label + " / ");
+              (add(row, "a", group.repository.split("/")[1] + " ↗") as HTMLAnchorElement).href =
+                "https://github.com/" + group.repository;
+            }
+            if (data.length) {
+              const total = groups.reduce((count, group) => count + group.count, 0);
+              add(
                 el,
                 "p",
-                new Date(e.created_at).toLocaleDateString() +
-                  " · " +
-                  e.type.replace("Event", "") +
-                  " / "
+                total + (total === 1 ? " recent public event" : " recent public events") + " · UTC"
               );
-              (add(row, "a", e.repo.name.split("/")[1]) as HTMLAnchorElement).href =
-                "https://github.com/" + e.repo.name;
             }
           },
           force
@@ -207,6 +259,11 @@ import { github, me } from "../content";
           "https://github-contributions-api.jogruber.de/v4/" + user + "?y=last",
           (el, data) => {
             const days = data.contributions;
+            if (!Array.isArray(days)) throw Error("Invalid calendar");
+            if (!days.length) {
+              add(el, "p", "No contribution days returned.");
+              return;
+            }
             add(
               el,
               "p",
@@ -227,10 +284,12 @@ import { github, me } from "../content";
           force
         ),
       ]);
+      updateFreshness(entries.filter((entry): entry is Snapshot => !!entry));
       refresh.disabled = false;
       refresh.removeAttribute("aria-busy");
       refresh.textContent = "Refresh data ↻";
     }
+    refresh.hidden = false;
     refresh.onclick = () => update(true);
     update();
   </script>

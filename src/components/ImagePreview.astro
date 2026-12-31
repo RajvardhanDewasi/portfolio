@@ -33,7 +33,7 @@ const images = [{ src: url, alt: p.alt }, ...(p.screenshots ?? [])];
 </a>
 <dialog class="preview" aria-label={p.name + " screenshot"} data-images={JSON.stringify(images)}>
   <div class="viewer-tools">
-    <a class="btn ghost" href={url}>
+    <a class="btn ghost" href={url} target="_blank" rel="noopener">
       Original size{" "}
       <span class="direction out" aria-hidden="true">
         ↗

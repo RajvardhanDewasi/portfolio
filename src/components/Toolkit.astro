@@ -1,22 +1,40 @@
 ---
-import TechMarquee from "./TechMarquee.astro";
-import { skills } from "../content";
+import { projects } from "../content";
+const groups = [
+  { title: "Applied AI", id: "triage", skills: ["Gemini", "Node.js", "Evidence validation"] },
+  { title: "Backend & data", id: "paper", skills: ["Express", "PostgreSQL", "Transactions"] },
+  { title: "Frontend", id: "agri", skills: ["React", "React Context", "Tailwind CSS"] },
+  { title: "Developer tools", id: "tech", skills: ["TypeScript", "Next.js", "JavaScript"] },
+];
 ---
 
 <section class="chapter" id="skills" tabindex="-1" aria-labelledby="skills-title">
   <div class="chapter-head">
-    <h2 id="skills-title">Skills & tech stack</h2>
+    <h2 id="skills-title">Skills in practice</h2>
     <a class="textlink" href="/skills/">
-      See skills by project →
+      All technical skills →
     </a>
   </div>
-  <TechMarquee />
   <dl class="toolkit">
-    {skills.map(([group, ...items], i) => (
-      <div style={"--order:" + i}>
-        <dt>{group}</dt>
-        <dd>{items.join(" · ")}</dd>
-      </div>
-    ))}
+    {groups.map(({ title, id, skills }) => {
+      const project = projects.find((p) => p.id === id)!;
+      return (
+        <div>
+          <dt>{title}</dt>
+          <dd>
+            {skills.map((skill) => (
+              <a href={"/skills/#skill-" + encodeURIComponent(skill.replaceAll(" ", "-"))}>
+                {skill}
+              </a>
+            ))}
+          </dd>
+          <dd>
+            <a class="example-link" href={"/projects/" + project.slug + "/"}>
+              {project.name} →
+            </a>
+          </dd>
+        </div>
+      );
+    })}
   </dl>
 </section>

@@ -24,14 +24,73 @@
     border-color var(--glide),
     box-shadow var(--glide);
 }
-#projects .showpiece + .showpiece {
-  margin-top: var(--space-md);
+.tech {
+  --frame: #173833;
+  --tint: #7ce4cd;
 }
-#projects .showpiece:nth-of-type(even) {
-  grid-template-columns: 1fr 1.15fr;
+#projects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
 }
-#projects .showpiece:nth-of-type(even) .shot {
-  order: 1;
+#projects .chapter-head,
+#projects .triage {
+  grid-column: 1/-1;
+}
+#projects .chapter-head {
+  margin: 0;
+}
+#projects .showpiece:not(:first-of-type) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-content: start;
+}
+#projects .showpiece:not(:first-of-type) .project-copy {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+#projects .showpiece:not(:first-of-type) {
+  grid-template-rows: auto 1fr;
+}
+#projects .showpiece .project-links {
+  margin-top: auto;
+}
+#projects .triage {
+  background: linear-gradient(115deg, #122943, var(--box) 70%);
+  border-color: #8bdbff52;
+}
+.ribbon {
+  font-size: 14px;
+  color: var(--gold);
+  display: block;
+  margin-top: 10px;
+  font-weight: 550;
+}
+.project-copy time {
+  color: var(--grey);
+  font-size: 13px;
+  display: inline-block;
+  margin-left: 14px;
+}
+.showpiece .project-links .btn.outline {
+  border-color: transparent;
+  color: #dceaf9;
+}
+.showpiece .project-links .btn.outline:is(:hover, :focus-visible) {
+  color: white;
+  border-color: var(--edge);
+}
+.showpiece .project-links .btn.primary,
+.btn.primary {
+  background: var(--ice);
+  color: #051728;
+}
+body .btn.primary:is(:hover, :focus-visible, :active),
+.home .hello .cta:first-child:is(:hover, :focus-visible, :active) {
+  background: #c6efff;
+  color: #041428;
+  border-color: white;
 }
 .shot,
 .expand-image {
@@ -42,7 +101,7 @@
   background: linear-gradient(120deg, #fff1, transparent 60%), var(--frame);
   border: 1px solid #fff2;
   border-radius: calc(var(--radius) - 5px);
-  padding: 6%;
+  padding: 3%;
 }
 .shot img,
 .expand-image img {
@@ -91,7 +150,7 @@
   padding: 10px 12px;
 }
 .project-links .primary {
-  background: var(--tint);
+  background: var(--ice);
 }
 .showpiece:focus-within {
   border-color: var(--tint);
@@ -126,12 +185,33 @@
 }
 .shelf {
   display: flex;
-  gap: 9px;
-  perspective: 1300px;
+  gap: 12px;
+  align-items: stretch;
 }
 .volume {
   display: flex;
   min-width: 0;
+}
+.shelf:not(.list) .volume {
+  flex: 0 0 56px;
+}
+.shelf:not(.list) .volume:has(.spine[aria-expanded="true"]) {
+  flex: 1 1 0;
+}
+.shelf:not(.list) .spine {
+  width: 100%;
+  min-height: 370px;
+  white-space: nowrap;
+}
+.shelf.list .showpiece {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  padding: 24px;
+}
+.shelf.list .tech-list {
+  display: none;
+}
+.shelf.list .project-links {
+  margin-top: 18px;
 }
 .spine {
   writing-mode: vertical-rl;
@@ -140,6 +220,7 @@
   gap: 24px;
   align-items: center;
   min-height: 350px;
+  justify-content: center;
   padding: 22px 15px;
   color: var(--paper);
   border-radius: 5px 10px 10px 5px;
@@ -182,24 +263,13 @@
   }
 }
 @media (max-width: 740px) {
+  #projects {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .showpiece,
-  #projects .showpiece:nth-of-type(even) {
+  .shelf.list .showpiece {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
-  }
-  #projects .showpiece:nth-of-type(even) .shot {
-    order: initial;
-  }
-  .shelf {
-    flex-direction: column;
-  }
-  .spine {
-    writing-mode: horizontal-tb;
-    min-height: 54px;
-    flex: 1;
-    padding: 14px 18px;
-    font-size: 20px;
-    gap: 12px;
   }
   .project-links .btn {
     flex: auto;
@@ -216,4 +286,45 @@
   .library .shelf-controls {
     justify-content: space-between;
   }
+}
+
+@media (max-width: 900px) {
+  #projects .showpiece {
+    padding: 18px;
+  }
+  .project-links .btn {
+    padding: 10px;
+    gap: 5px;
+  }
+  #projects .showpiece .btn.primary {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .shelf.list .showpiece {
+    padding: 16px;
+  }
+  .project-copy time {
+    display: block;
+    margin: 6px 0;
+  }
+  .project-links .btn {
+    font-size: 13px;
+    padding: 9px 7px;
+  }
+}
+
+/* The simulator capture has wide built-in gutters. Keep the full original in the viewer. */
+.paper .shot,
+.study.paper .expand-image {
+  padding: 0;
+}
+.paper .shot img,
+.study.paper .expand-image img {
+  width: 112%;
+  margin-inline: -6%;
+  max-width: none;
+  aspect-ratio: 1.79;
+  object-fit: cover;
+  object-position: center 54%;
 }

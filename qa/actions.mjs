@@ -27,18 +27,18 @@ try {
   };
   await p.goto(base);
   await wait(1100);
-  await highlight('.hello a[href="/#contact"]', ".send");
+  await highlight(".controls a", ".direction");
   await highlight('.hello a[href="/#projects"]', ".direction");
-  await p.hover(".nova-actions a[download]");
+  await p.hover(".networks a[download]");
   await wait(80);
   assert(
     await p
-      .locator(".nova-actions svg")
+      .locator(".networks a[download] .direction")
       .first()
       .evaluate((el) => el.getAnimations().length > 0)
   );
   await p.goto(base + "/projects/");
-  await p.click(".switch-view");
+  assert.equal(await p.locator(".cover:visible").count(), 4);
   await wait(600);
   for (const el of await p.locator(".showpiece .project-links a").all()) {
     await el.hover();
